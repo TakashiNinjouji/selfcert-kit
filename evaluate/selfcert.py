@@ -42,6 +42,13 @@ def load_config(path='selfcert.json'):
     return json.loads(Path(path).read_text())
 
 
+def today(config, at=None):
+    """Today's date in the project's time zone, so local review dates are not in the future."""
+    from zoneinfo import ZoneInfo
+    at = at or dt.datetime.now(dt.timezone.utc)
+    return at.astimezone(ZoneInfo(config.get('timezone', 'UTC'))).date()
+
+
 def merge_rows(guidance, mapping):
     """Combine the generic checklist index with a project's evidence mapping."""
     items = {x['id']: x for x in guidance['items']}
@@ -319,7 +326,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     config = load_config(args.config)
     if args.command == 'evaluate':
-        report = run(config, args.as_of)
+        report = run(config, args.as_of or today(config))
         print(json.dumps(report['coverage']), report['readiness'])
     else:
         out = Path(config.get('output', 'output'))
