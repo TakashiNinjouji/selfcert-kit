@@ -1,0 +1,295 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Evaluate OpenChain self-certification evidence and write Gemara records.
+
+The evaluator checks that each of the 69 checklist items has a maintainer
+review bound to evidence digests. It does not judge whether the underlying
+activity is adequate, and it never issues a declaration.
+"""
+import argparse
+import datetime as dt
+import hashlib
+import json
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from review_dates import QUESTIONS, check_dates  # noqa: E402
+
+KIT = Path(__file__).resolve().parents[1]
+GUIDANCE = KIT / 'guidance' / 'openchain-checklists.json'
+CATALOG_ID = 'OPENCHAIN-SELFCERT'
+EXPECTED = {f'OC-{s}-{i:02}' for s, n in [('5230', 34), ('18974', 35)] for i in range(1, n + 1)}
+COMPLETENESS = {'5230': 'OC-5230-33', '18974': 'OC-18974-34'}
+ROW_FIELDS = ('id', 'standard', 'checklistOrdinal', 'summary', 'instruction',
+              'candidateEvidence', 'technicalChecks', 'method', 'owner')
+
+
+def read_json(root, path):
+    return json.loads((Path(root) / path).read_text())
+
+
+def digest(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def load_config(path='selfcert.json'):
+    return json.loads(Path(path).read_text())
+
+
+def merge_rows(guidance, mapping):
+    """Combine the generic checklist index with a project's evidence mapping."""
+    items = {x['id']: x for x in guidance['items']}
+    project = {x['id']: x for x in mapping}
+    if (len(items) != len(guidance['items']) or len(project) != len(mapping)
+            or set(items) != EXPECTED or set(project) != EXPECTED):
+        raise ValueError('Checklist IDs missing, duplicated or unexpected')
+    rows = []
+    for item in guidance['items']:
+        entry = project[item['id']]
+        checks = list(entry.get('technicalChecks', []))
+        row = {
+            **item,
+            'instruction': entry.get('instruction', item['instruction']),
+            'candidateEvidence': list(entry.get('candidateEvidence', [])),
+            'technicalChecks': checks,
+            'method': 'hybrid' if checks else guidance.get('defaultMethod', 'manual'),
+            'owner': entry.get('owner', ''),
+        }
+        rows.append({k: row[k] for k in ROW_FIELDS})
+    return rows
+
+
+def load_rows(config, root='.'):
+    guidance = json.loads(GUIDANCE.read_text())
+    return merge_rows(guidance, read_json(root, config['mapping']))
+
+
+def has_standard(records, standard):
+    return isinstance(records, list) and any(
+        isinstance(record, dict) and str(record.get('standard')) == standard
+        for record in records
+    )
+
+
+def evaluate(rows, reviews, technical, today, config, *, root='.', reader=None,
+             item_hooks=None, evidence_hooks=None):
+    """Return one result per checklist item.
+
+    item_hooks maps an item ID to a callable returning (issues, fields).
+    The issues apply only to a ``yes`` answer, and the fields are added to
+    the result. evidence_hooks maps an evidence path to a callable that
+    returns issues for any ``yes`` answer that cites that path.
+    """
+    root = Path(root).resolve()
+    out = (root / config.get('output', 'output')).resolve()
+    reader = reader or (lambda path: read_json(root, path))
+    item_hooks = item_hooks or {}
+    evidence_hooks = evidence_hooks or {}
+    for data in (rows, reviews):
+        if len(data) != len(EXPECTED) or {x['id'] for x in data} != EXPECTED:
+            raise ValueError('Checklist IDs missing, duplicated or unexpected')
+    by_id = {x['id']: x for x in reviews}
+    checks = {x['id']: x['exit'] for x in technical}
+    if len(checks) != len(technical) or set(checks) != set(config['technicalChecks']):
+        raise ValueError('Missing, duplicate or unexpected technical checks')
+    records = config.get('records', {})
+    conformance_path = records.get('conformance')
+    try:
+        conformance = reader(conformance_path) if conformance_path else {}
+    except (OSError, ValueError):
+        conformance = {}
+    if not isinstance(conformance, dict):
+        conformance = {}
+    reviewers = set(config.get('reviewers', []))
+    max_age = int(config.get('maxReviewAgeDays', 365))
+    excluded = root / config['reviews']
+    results = []
+    for row in rows:
+        review = by_id[row['id']]
+        answer = review['answer']
+        if answer not in ('yes', 'no', 'pending'):
+            raise ValueError('Invalid answer: ' + row['id'])
+        issues = []
+        date_check = (
+            check_dates(row['id'], conformance.get('reviews'), today)
+            if row['id'] in QUESTIONS else None
+        )
+        for name in row['technicalChecks']:
+            if checks.get(name) != 0:
+                issues.append('Technical check not successful: ' + name)
+        hook_issues, hook_fields = item_hooks[row['id']](row, review) if row['id'] in item_hooks else ([], {})
+        if answer == 'yes':
+            issues.extend(hook_issues)
+            if date_check is not None and date_check['status'] != 'PASS':
+                issues.append('Completed conformance review date check: ' + date_check['status'])
+            if review.get('reviewer') not in reviewers or not str(review.get('rationale') or '').strip():
+                issues.append('Missing authorized reviewer or rationale')
+            try:
+                date = dt.date.fromisoformat(review['reviewedAt'])
+                if not 0 <= (today - date).days <= max_age:
+                    issues.append('Review future-dated or older than project annual limit')
+            except (ValueError, TypeError, KeyError):
+                issues.append('Invalid review date')
+            refs = review.get('evidence', [])
+            if not isinstance(refs, list) or not refs:
+                issues.append('Missing reviewed evidence')
+                refs = []
+            paths = set()
+            for ref in refs:
+                try:
+                    path = (root / ref['path']).resolve()
+                    if (not path.is_relative_to(root) or path.is_relative_to(out)
+                            or not path.is_file() or path == excluded):
+                        raise ValueError('Not a durable repository evidence file')
+                    if digest(path) != ref['sha256']:
+                        raise ValueError('Digest mismatch')
+                    paths.add(path.relative_to(root).as_posix())
+                except (ValueError, KeyError, TypeError, OSError) as exc:
+                    issues.append('Invalid evidence: ' + str(exc))
+            if not set(row['candidateEvidence']).issubset(paths):
+                issues.append('Required candidate evidence not reviewed')
+            for name, hook in evidence_hooks.items():
+                if name in row['candidateEvidence']:
+                    issues.extend(hook())
+            issues.extend(record_issues(row, records, conformance, reader))
+        status = ('Failed' if answer == 'no' or any(checks.get(n) not in (None, 0, 127) for n in row['technicalChecks'])
+                  else 'Passed' if answer == 'yes' and not issues else 'Unknown')
+        result = {**row, 'answer': answer, 'result': status, 'issues': issues, 'review': review}
+        if date_check is not None:
+            result['completedReviewDates'] = date_check
+        result.update(hook_fields)
+        results.append(result)
+    for standard, item_id in COMPLETENESS.items():
+        complete = next(x for x in results if x['id'] == item_id)
+        if complete['result'] == 'Passed' and any(
+                x['result'] != 'Passed' for x in results if x['standard'] == standard and x is not complete):
+            complete['result'] = 'Unknown'
+            complete['issues'].append('Other checklist items not satisfied')
+    return results
+
+
+def record_issues(row, records, conformance, reader):
+    """Reject empty templates cited as evidence for a ``yes`` answer."""
+    issues = []
+    cited = set(row['candidateEvidence'])
+    participants = records.get('participants')
+    if participants in cited:
+        record = reader(participants)
+        fields = ('competenceAssessment', 'awarenessAcknowledgement', 'resourceAssessment')
+        if not record['participants'] or any(not all(x.get(k) for k in fields) for x in record['participants']):
+            issues.append('Participant records incomplete')
+    for name in records.get('operational', []):
+        if name in cited and not any(reader(name).values()):
+            issues.append('Operational record is an empty template: ' + Path(name).name)
+    if records.get('conformance') in cited:
+        if not has_standard(conformance.get('reviews'), row['standard']):
+            issues.append('Standard-specific review missing')
+        if row['id'] in COMPLETENESS.values() and not has_standard(conformance.get('affirmations'), row['standard']):
+            issues.append('Explicit affirmation missing')
+    return issues
+
+
+def readiness(results, technical, as_of):
+    counts = {s: {k: sum(x['standard'] == s and x['result'] == k for x in results)
+                  for k in ('Passed', 'Failed', 'Unknown')} for s in ('5230', '18974')}
+    technical_ok = all(t['exit'] == 0 for t in technical)
+    return {
+        'asOf': as_of.isoformat(),
+        'status': 'NOT_DECLARED',
+        'readiness': 'READY_FOR_FINAL_REVIEW' if all(x['result'] == 'Passed' for x in results) and technical_ok else 'NOT_READY',
+        'technicalResult': 'Passed' if technical_ok else 'Failed',
+        'pending': sum(x['result'] != 'Passed' for x in results),
+        'coverage': counts,
+        'checklist': results,
+    }
+
+
+def evaluation_log(results, config, stamp):
+    """Build a Gemara v1.6.0 Evaluation Log for the checklist catalog."""
+    target = config.get('target', {})
+    evaluations = []
+    for x in results:
+        msg = '; '.join(x['issues']) or ('Maintainer review pending' if x['answer'] == 'pending' else 'Recorded answer: ' + x['answer'])
+        ref = lambda entry: {'reference-id': CATALOG_ID, 'entry-id': entry}
+        evaluations.append({
+            'name': x['summary'], 'result': x['result'], 'message': msg, 'control': ref(x['id']),
+            'assessment-logs': [{
+                'requirement': ref(x['id'] + '-01'), 'description': x['instruction'], 'result': x['result'],
+                'message': msg, 'applicability': ['project'], 'steps': [msg], 'steps-executed': 1,
+                'start': stamp, 'end': stamp,
+            }],
+        })
+    overall = ('Failed' if any(x['result'] == 'Failed' for x in results)
+               else 'Unknown' if any(x['result'] == 'Unknown' for x in results) else 'Passed')
+    return {
+        'metadata': {
+            'id': CATALOG_ID + '-EVAL', 'type': 'EvaluationLog', 'gemara-version': '1.6.0',
+            'description': 'All 69 checklist assessments; see readiness.json for review evidence',
+            'author': {'id': 'ci', 'name': 'selfcert CI', 'type': 'Software'},
+        },
+        'target': {'id': target.get('id', 'project'), 'name': target.get('name', 'project'),
+                   'type': 'Software', 'version': os.getenv('GITHUB_SHA', 'local')},
+        'result': overall,
+        'evaluations': evaluations,
+    }
+
+
+def decision(report, parameters, extra_blockers=()):
+    """Fail-closed readiness view. Never issue a declaration from incomplete evidence."""
+    rows = report.get('checklist', [])
+    complete = len(rows) == 69 and {x['id'] for x in rows} == EXPECTED and all(x['result'] == 'Passed' for x in rows)
+    technical = report.get('technicalResult') == 'Passed'
+    blockers = []
+    if not complete:
+        blockers.append('CHECKLIST_INCOMPLETE')
+    if not technical:
+        blockers.append('TECHNICAL_CHECKS_NOT_PASSED')
+    blockers.extend(extra_blockers)
+    return {'checklistComplete': complete, 'technicalPassed': technical,
+            'declarationMode': parameters['declarationMode'], 'declarationStatus': 'NOT_DECLARED',
+            'releaseApproval': parameters['releaseApproval'], 'releaseStatus': 'BLOCKED', 'blockers': blockers}
+
+
+def run(config, as_of=None, *, root='.', item_hooks=None, evidence_hooks=None, reader=None, technical=None):
+    """Evaluate and write readiness.json and gemara-checklist-evaluation.json."""
+    root = Path(root)
+    out = root / config.get('output', 'output')
+    out.mkdir(exist_ok=True)
+    reader = reader or (lambda path: read_json(root, path))
+    rows = load_rows(config, root)
+    reviews = reader(config['reviews'])
+    if technical is None:
+        technical = reader(config['technicalResults'])
+    now = dt.datetime.now(dt.timezone.utc)
+    as_of = as_of or now.date()
+    results = evaluate(rows, reviews, technical, as_of, config, root=root, reader=reader,
+                       item_hooks=item_hooks, evidence_hooks=evidence_hooks)
+    report = readiness(results, technical, as_of)
+    (out / 'readiness.json').write_text(json.dumps(report, indent=2) + '\n')
+    log = evaluation_log(results, config, now.isoformat())
+    (out / 'gemara-checklist-evaluation.json').write_text(json.dumps(log, indent=2) + '\n')
+    return report
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest='command', required=True)
+    ev = sub.add_parser('evaluate', help='Write readiness.json and the Gemara Evaluation Log')
+    ev.add_argument('--config', default='selfcert.json')
+    ev.add_argument('--as-of', type=dt.date.fromisoformat, help='Evaluate evidence on this date (YYYY-MM-DD)')
+    de = sub.add_parser('decide', help='Print the fail-closed decision for readiness.json')
+    de.add_argument('--config', default='selfcert.json')
+    args = parser.parse_args(argv)
+    config = load_config(args.config)
+    if args.command == 'evaluate':
+        report = run(config, args.as_of)
+        print(json.dumps(report['coverage']), report['readiness'])
+    else:
+        out = Path(config.get('output', 'output'))
+        report = json.loads((out / 'readiness.json').read_text())
+        print(json.dumps(decision(report, read_json('.', config['policyParameters'])), indent=2))
+
+
+if __name__ == '__main__':
+    main()
