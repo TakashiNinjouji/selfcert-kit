@@ -76,9 +76,10 @@ jobs:
 ```
 
 The workflow validates the catalog and the Evaluation Log against the
-Gemara v1.6.0 schema, exports and validates `selfcert.cdxa.json`, and
+Gemara v1.6.0 schema, writes and validates the Gemara reference exports,
+exports and validates `selfcert.cdxa.json`, and
 uploads `selfcert-evaluation` with the log, `readiness.json`,
-`decision.json` and the export. Use `working-directory` and `config`
+`decision.json`, the exports and the CDXA file. Use `working-directory` and `config`
 when the project is not at the repository root. The
 [minimal example](examples/minimal/) is the output of `init` and is
 evaluated this way in this repository's CI.
@@ -135,6 +136,30 @@ evaluated this way in this repository's CI.
 With no technical checks configured, the technical result is `Passed`
 because there is nothing to fail.
 
+## Gemara exports
+
+Besides the Control Catalog (L2) and the Evaluation Log (L5), the kit
+writes three Gemara v1.6.0 documents whose schemas are still experimental:
+
+- `guidance/openchain-guidance-catalog.json`, a Guidance Catalog (L1) with
+  one guideline per checklist question. `evaluate/catalog.py` generates it
+  with the Control Catalog, which links each control to its guideline.
+- `output/gemara-policy.json`, a Policy (L3) with the scope, the imported
+  guidance and controls, one assessment plan per item, the review and
+  technical-check methods and the release and declaration gates. A
+  project-specific `instruction` becomes an assessment requirement
+  modification. The policy text stays in `POLICY.md`.
+- `output/gemara-enforcement.json`, an Enforcement Log (L6) with one action
+  per gate, citing the items that are not `Passed`.
+
+```bash
+python selfcert-example/kit/export/gemara.py policy
+python selfcert-example/kit/export/gemara.py enforcement   # after evaluate and decide
+```
+
+The evaluation and the decision do not read these documents. A schema
+change can break the exports without changing any result.
+
 ## Templates
 
 `init` creates `selfcert.json`, `POLICY.md`, `compliance/PROCEDURES.md`,
@@ -152,11 +177,13 @@ is under CC0-1.0 too. The rest of the kit is licensed under Apache-2.0.
 | Path | Gemara layer | Purpose |
 | --- | --- | --- |
 | `guidance/openchain-checklists.json` | L1, local format | Paraphrased index of the 69 checklist questions with the pinned CC0-1.0 source |
-| `controls/openchain-checklist-controls.json` | L2, Gemara Control Catalog | One control per question, generated from the index |
+| `guidance/openchain-guidance-catalog.json` | L1, Gemara Guidance Catalog (experimental) | The same 69 questions as guidelines, generated from the index |
+| `controls/openchain-checklist-controls.json` | L2, Gemara Control Catalog | One control per question, linked to its guideline, generated from the index |
 | `evaluate/selfcert.py` | L5 and L6 | Evaluation, Gemara Evaluation Log and fail-closed decision |
 | `evaluate/review_dates.py` | L5 | Calendar checks for the two periodic review questions |
-| `evaluate/catalog.py` | L2 | Regenerates or checks the catalog |
+| `evaluate/catalog.py` | L1 and L2 | Regenerates or checks both catalogs |
 | `export/cdxa.py` | | CycloneDX 1.7 attestation export and pinned schema validation |
+| `export/gemara.py` | L3 and L6, Gemara Policy and Enforcement Log (experimental) | Reference exports of the project's policy and gates |
 | `templates/` | L3 and L4, local format | Policy, procedures, evidence mapping and empty records for a new project |
 | `init.py` | | Copies the templates into a project |
 | `examples/minimal/` | L3 and L4, local format | Project created by `init`, evaluated in CI |
@@ -209,4 +236,5 @@ by a runner in UTC.
   adequate.
 - Schema validation checks the structure of the Gemara and CDXA
   documents, not their substance.
-- Only the L2 catalog and the L5 log use native Gemara schemas.
+- The evaluation uses only the L2 catalog and the L5 log. The L1, L3 and L6
+  Gemara documents are reference exports to experimental schemas.
