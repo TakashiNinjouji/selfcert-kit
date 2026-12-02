@@ -110,6 +110,10 @@ A project supplies three things:
 - maintainer reviews, and optionally technical results as
   `[{"id": "<check>", "exit": 0}]`
 
+Checks listed in `gatingChecks` in `selfcert.json` decide the technical
+result. Other configured checks only inform the items they are assigned
+to, which suits evidence that is not available on the first run.
+
 A mapping entry can also name `recordRequirements`, the record fields that
 must be filled for a `yes` answer, and `conditionalEvidence`, evidence that
 applies only under a condition the project reports, such as a distributed

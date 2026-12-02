@@ -110,7 +110,8 @@ def evaluate(rows, reviews, technical, today, config, *, root='.', reader=None,
             raise ValueError('Checklist IDs missing, duplicated or unexpected')
     by_id = {x['id']: x for x in reviews}
     checks = {x['id']: x['exit'] for x in technical}
-    if len(checks) != len(technical) or set(checks) != set(config['technicalChecks']):
+    if (len(checks) != len(technical) or not set(checks) <= set(config['technicalChecks'])
+            or not set(gating_checks(config)) <= set(checks)):
         raise ValueError('Missing, duplicate or unexpected technical checks')
     records = config.get('records', {})
     conformance_path = records.get('conformance')
@@ -218,10 +219,16 @@ def record_issues(row, records, conformance, reader, required=None):
     return issues
 
 
-def readiness(results, technical, as_of):
+def gating_checks(config):
+    """Technical checks that must pass for the technical result; the rest only inform items."""
+    return config.get('gatingChecks', config['technicalChecks'])
+
+
+def readiness(results, technical, as_of, gating=None):
     counts = {s: {k: sum(x['standard'] == s and x['result'] == k for x in results)
                   for k in ('Passed', 'Failed', 'Unknown')} for s in ('5230', '18974')}
-    technical_ok = all(t['exit'] == 0 for t in technical)
+    gating = set(gating) if gating is not None else {t['id'] for t in technical}
+    technical_ok = all(t['exit'] == 0 for t in technical if t['id'] in gating)
     return {
         'asOf': as_of.isoformat(),
         'status': 'NOT_DECLARED',
@@ -294,7 +301,7 @@ def run(config, as_of=None, *, root='.', item_hooks=None, evidence_hooks=None, r
     as_of = as_of or now.date()
     results = evaluate(rows, reviews, technical, as_of, config, root=root, reader=reader,
                        item_hooks=item_hooks, evidence_hooks=evidence_hooks, conditions=conditions)
-    report = readiness(results, technical, as_of)
+    report = readiness(results, technical, as_of, gating_checks(config))
     (out / 'readiness.json').write_text(json.dumps(report, indent=2) + '\n')
     log = evaluation_log(results, config, now.isoformat())
     (out / 'gemara-checklist-evaluation.json').write_text(json.dumps(log, indent=2) + '\n')
