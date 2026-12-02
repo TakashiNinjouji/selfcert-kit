@@ -7,8 +7,9 @@ a Gemara Evaluation Log and a fail-closed decision. It does not certify
 anything or issue a declaration.
 
 The kit adds files to a project and does not change its source code or
-build. It needs Python 3 only. A reusable GitHub workflow runs the same
-evaluation in CI.
+build. Evaluation needs Python 3 only, and schema validation of the
+CycloneDX export needs `kit/requirements.txt`. A reusable GitHub workflow
+runs the same evaluation in CI.
 
 ## Get started
 
@@ -75,8 +76,9 @@ jobs:
 ```
 
 The workflow validates the catalog and the Evaluation Log against the
-Gemara v1.6.0 schema and uploads `selfcert-evaluation` with the log,
-`readiness.json` and `decision.json`. Use `working-directory` and `config`
+Gemara v1.6.0 schema, exports and validates `selfcert.cdxa.json`, and
+uploads `selfcert-evaluation` with the log, `readiness.json`,
+`decision.json` and the export. Use `working-directory` and `config`
 when the project is not at the repository root. The
 [minimal example](examples/minimal/) is the output of `init` and is
 evaluated this way in this repository's CI.
@@ -90,10 +92,19 @@ evaluated this way in this repository's CI.
   them to items in `compliance/checklist.json`. Those items are evaluated as
   `hybrid`. Language-specific adapters, such as one for Rust with
   `cargo deny`, `cargo audit` and REUSE, are future work.
-- **Attest.** Planned: export the evaluation log to CycloneDX attestations
-  (CDXA), and sign it for independent verification. The Rust sample
-  project in this repository shows the wider experiments, including SBOM
-  quality checks.
+- **Attest.** Export all 69 items to unsigned CycloneDX 1.7 attestations
+  (CDXA) and validate them against the pinned official schema:
+
+  ```bash
+  python selfcert-example/kit/export/cdxa.py fetch-schemas .cache/cdxa-1.7
+  python selfcert-example/kit/export/cdxa.py export --schemas .cache/cdxa-1.7 --commit "$(git rev-parse HEAD)"
+  ```
+
+  Maintainer reviews and CI checks appear as separate assessors and
+  attestations. Conformance, affirmation and signatures stay empty.
+  [Mapping and properties](export/CDXA.md). Signing for independent
+  verification is future work. The Rust sample project in this repository
+  shows the wider experiments, including SBOM quality checks.
 
 With no technical checks configured, the technical result is `Passed`
 because there is nothing to fail.
@@ -119,10 +130,11 @@ is under CC0-1.0 too. The rest of the kit is licensed under Apache-2.0.
 | `evaluate/selfcert.py` | L5 and L6 | Evaluation, Gemara Evaluation Log and fail-closed decision |
 | `evaluate/review_dates.py` | L5 | Calendar checks for the two periodic review questions |
 | `evaluate/catalog.py` | L2 | Regenerates or checks the catalog |
+| `export/cdxa.py` | | CycloneDX 1.7 attestation export and pinned schema validation |
 | `templates/` | L3 and L4, local format | Policy, procedures, evidence mapping and empty records for a new project |
 | `init.py` | | Copies the templates into a project |
 | `examples/minimal/` | L3 and L4, local format | Project created by `init`, evaluated in CI |
-| `../.github/workflows/selfcert.yml` | | Reusable workflow for evaluation, Gemara validation and upload |
+| `../.github/workflows/selfcert.yml` | | Reusable workflow for evaluation, Gemara and CDXA validation and upload |
 
 ## Configuration
 
@@ -169,6 +181,6 @@ by a runner in UTC.
   or support a review, but they cannot pass it alone. The kit records and
   checks reviews. It does not decide whether the underlying activity is
   adequate.
-- Schema validation checks the structure of the Gemara documents, not
-  their substance.
+- Schema validation checks the structure of the Gemara and CDXA
+  documents, not their substance.
 - Only the L2 catalog and the L5 log use native Gemara schemas.
