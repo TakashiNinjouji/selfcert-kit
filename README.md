@@ -47,6 +47,16 @@ build. It needs Python 3 only. A reusable GitHub workflow is planned next.
    `compliance/checklist.json` is reviewed with a matching digest. Editing
    a reviewed file returns the item to `Unknown`.
 
+To see what an item needs and record a review with computed digests:
+
+```bash
+python selfcert-example/kit/review.py show OC-5230-01
+python selfcert-example/kit/review.py record OC-5230-01 --answer yes \
+    --reviewer my-github-login --rationale "Adopted POLICY.md version 1.0"
+```
+
+The helper records your answer. It does not decide it.
+
 ## Levels
 
 - **Assess.** Maintainer reviews only. This is what `init` sets up.
@@ -99,6 +109,11 @@ A project supplies three things:
   and the others as `manual`.
 - maintainer reviews, and optionally technical results as
   `[{"id": "<check>", "exit": 0}]`
+
+A mapping entry can also name `recordRequirements`, the record fields that
+must be filled for a `yes` answer, and `conditionalEvidence`, evidence that
+applies only under a condition the project reports, such as a distributed
+binary.
 
 ```bash
 python kit/evaluate/selfcert.py evaluate --config selfcert.json

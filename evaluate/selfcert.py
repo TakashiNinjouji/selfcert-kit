@@ -23,6 +23,11 @@ EXPECTED = {f'OC-{s}-{i:02}' for s, n in [('5230', 34), ('18974', 35)] for i in 
 COMPLETENESS = {'5230': 'OC-5230-33', '18974': 'OC-18974-34'}
 ROW_FIELDS = ('id', 'standard', 'checklistOrdinal', 'summary', 'instruction',
               'candidateEvidence', 'technicalChecks', 'method', 'owner')
+# conditionalEvidence: {"<condition>": [paths]} adds evidence only when the
+# project reports the condition as true, for example a distributed binary.
+# recordRequirements: {"<record path>": [fields]} names the record fields that
+# must be non-empty for a "yes" answer to this item.
+OPTIONAL_FIELDS = ('conditionalEvidence', 'recordRequirements')
 
 
 def read_json(root, path):
@@ -56,7 +61,11 @@ def merge_rows(guidance, mapping):
             'method': 'hybrid' if checks else guidance.get('defaultMethod', 'manual'),
             'owner': entry.get('owner', ''),
         }
-        rows.append({k: row[k] for k in ROW_FIELDS})
+        merged = {k: row[k] for k in ROW_FIELDS}
+        for key in OPTIONAL_FIELDS:
+            if key in entry:
+                merged[key] = entry[key]
+        rows.append(merged)
     return rows
 
 
@@ -72,8 +81,18 @@ def has_standard(records, standard):
     )
 
 
+def required_evidence(row, conditions=None):
+    """Return the evidence paths a review must cover under the given conditions."""
+    conditions = conditions or {}
+    paths = list(row['candidateEvidence'])
+    for condition, extra in row.get('conditionalEvidence', {}).items():
+        if conditions.get(condition):
+            paths.extend(p for p in extra if p not in paths)
+    return paths
+
+
 def evaluate(rows, reviews, technical, today, config, *, root='.', reader=None,
-             item_hooks=None, evidence_hooks=None):
+             item_hooks=None, evidence_hooks=None, conditions=None):
     """Return one result per checklist item.
 
     item_hooks maps an item ID to a callable returning (issues, fields).
@@ -111,6 +130,7 @@ def evaluate(rows, reviews, technical, today, config, *, root='.', reader=None,
         if answer not in ('yes', 'no', 'pending'):
             raise ValueError('Invalid answer: ' + row['id'])
         issues = []
+        required = required_evidence(row, conditions)
         date_check = (
             check_dates(row['id'], conformance.get('reviews'), today)
             if row['id'] in QUESTIONS else None
@@ -147,12 +167,12 @@ def evaluate(rows, reviews, technical, today, config, *, root='.', reader=None,
                     paths.add(path.relative_to(root).as_posix())
                 except (ValueError, KeyError, TypeError, OSError) as exc:
                     issues.append('Invalid evidence: ' + str(exc))
-            if not set(row['candidateEvidence']).issubset(paths):
+            if not set(required).issubset(paths):
                 issues.append('Required candidate evidence not reviewed')
             for name, hook in evidence_hooks.items():
-                if name in row['candidateEvidence']:
+                if name in required:
                     issues.extend(hook())
-            issues.extend(record_issues(row, records, conformance, reader))
+            issues.extend(record_issues(row, records, conformance, reader, required))
         status = ('Failed' if answer == 'no' or any(checks.get(n) not in (None, 0, 127) for n in row['technicalChecks'])
                   else 'Passed' if answer == 'yes' and not issues else 'Unknown')
         result = {**row, 'answer': answer, 'result': status, 'issues': issues, 'review': review}
@@ -169,10 +189,11 @@ def evaluate(rows, reviews, technical, today, config, *, root='.', reader=None,
     return results
 
 
-def record_issues(row, records, conformance, reader):
-    """Reject empty templates cited as evidence for a ``yes`` answer."""
+def record_issues(row, records, conformance, reader, required=None):
+    """Reject empty templates and empty required fields cited for a ``yes`` answer."""
     issues = []
-    cited = set(row['candidateEvidence'])
+    cited = set(row['candidateEvidence'] if required is None else required)
+    requirements = row.get('recordRequirements', {})
     participants = records.get('participants')
     if participants in cited:
         record = reader(participants)
@@ -180,7 +201,14 @@ def record_issues(row, records, conformance, reader):
         if not record['participants'] or any(not all(x.get(k) for k in fields) for x in record['participants']):
             issues.append('Participant records incomplete')
     for name in records.get('operational', []):
-        if name in cited and not any(reader(name).values()):
+        if name not in cited:
+            continue
+        record = reader(name)
+        if name in requirements:
+            for field in requirements[name]:
+                if not record.get(field):
+                    issues.append('Required record field is empty: ' + Path(name).name + '#' + field)
+        elif not any(record.values()):
             issues.append('Operational record is an empty template: ' + Path(name).name)
     if records.get('conformance') in cited:
         if not has_standard(conformance.get('reviews'), row['standard']):
@@ -251,7 +279,8 @@ def decision(report, parameters, extra_blockers=()):
             'releaseApproval': parameters['releaseApproval'], 'releaseStatus': 'BLOCKED', 'blockers': blockers}
 
 
-def run(config, as_of=None, *, root='.', item_hooks=None, evidence_hooks=None, reader=None, technical=None):
+def run(config, as_of=None, *, root='.', item_hooks=None, evidence_hooks=None, reader=None, technical=None,
+        conditions=None):
     """Evaluate and write readiness.json and gemara-checklist-evaluation.json."""
     root = Path(root)
     out = root / config.get('output', 'output')
@@ -264,7 +293,7 @@ def run(config, as_of=None, *, root='.', item_hooks=None, evidence_hooks=None, r
     now = dt.datetime.now(dt.timezone.utc)
     as_of = as_of or now.date()
     results = evaluate(rows, reviews, technical, as_of, config, root=root, reader=reader,
-                       item_hooks=item_hooks, evidence_hooks=evidence_hooks)
+                       item_hooks=item_hooks, evidence_hooks=evidence_hooks, conditions=conditions)
     report = readiness(results, technical, as_of)
     (out / 'readiness.json').write_text(json.dumps(report, indent=2) + '\n')
     log = evaluation_log(results, config, now.isoformat())

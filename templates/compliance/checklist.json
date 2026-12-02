@@ -107,7 +107,12 @@
       "compliance/records/operations.json"
     ],
     "technicalChecks": [],
-    "owner": "{{MAINTAINER}}"
+    "owner": "{{MAINTAINER}}",
+    "recordRequirements": {
+      "compliance/records/operations.json": [
+        "channelTests"
+      ]
+    }
   },
   {
     "id": "OC-5230-14",
@@ -140,7 +145,12 @@
       "compliance/records/operations.json"
     ],
     "technicalChecks": [],
-    "owner": "{{MAINTAINER}}"
+    "owner": "{{MAINTAINER}}",
+    "recordRequirements": {
+      "compliance/records/operations.json": [
+        "legalExpertiseConfirmation"
+      ]
+    }
   },
   {
     "id": "OC-5230-18",
@@ -340,7 +350,12 @@
       "compliance/records/operations.json"
     ],
     "technicalChecks": [],
-    "owner": "{{MAINTAINER}}"
+    "owner": "{{MAINTAINER}}",
+    "recordRequirements": {
+      "compliance/records/operations.json": [
+        "reviews"
+      ]
+    }
   },
   {
     "id": "OC-18974-08",
@@ -349,7 +364,12 @@
       "compliance/records/participants.json"
     ],
     "technicalChecks": [],
-    "owner": "{{MAINTAINER}}"
+    "owner": "{{MAINTAINER}}",
+    "recordRequirements": {
+      "compliance/records/operations.json": [
+        "reviews"
+      ]
+    }
   },
   {
     "id": "OC-18974-09",
@@ -399,7 +419,12 @@
       "compliance/records/operations.json"
     ],
     "technicalChecks": [],
-    "owner": "{{MAINTAINER}}"
+    "owner": "{{MAINTAINER}}",
+    "recordRequirements": {
+      "compliance/records/operations.json": [
+        "metricMeasurements"
+      ]
+    }
   },
   {
     "id": "OC-18974-15",
@@ -407,7 +432,12 @@
       "compliance/records/operations.json"
     ],
     "technicalChecks": [],
-    "owner": "{{MAINTAINER}}"
+    "owner": "{{MAINTAINER}}",
+    "recordRequirements": {
+      "compliance/records/operations.json": [
+        "improvements"
+      ]
+    }
   },
   {
     "id": "OC-18974-16",
@@ -416,7 +446,12 @@
       "compliance/records/operations.json"
     ],
     "technicalChecks": [],
-    "owner": "{{MAINTAINER}}"
+    "owner": "{{MAINTAINER}}",
+    "recordRequirements": {
+      "compliance/records/operations.json": [
+        "threatReviews"
+      ]
+    }
   },
   {
     "id": "OC-18974-17",
@@ -489,7 +524,12 @@
       "compliance/records/operations.json"
     ],
     "technicalChecks": [],
-    "owner": "{{MAINTAINER}}"
+    "owner": "{{MAINTAINER}}",
+    "recordRequirements": {
+      "compliance/records/operations.json": [
+        "channelTests"
+      ]
+    }
   },
   {
     "id": "OC-18974-25",
@@ -523,7 +563,12 @@
       "compliance/records/operations.json"
     ],
     "technicalChecks": [],
-    "owner": "{{MAINTAINER}}"
+    "owner": "{{MAINTAINER}}",
+    "recordRequirements": {
+      "compliance/records/operations.json": [
+        "securityExpertiseConfirmation"
+      ]
+    }
   },
   {
     "id": "OC-18974-29",
