@@ -7,7 +7,8 @@ a Gemara Evaluation Log and a fail-closed decision. It does not certify
 anything or issue a declaration.
 
 The kit adds files to a project and does not change its source code or
-build. It needs Python 3 only. A reusable GitHub workflow is planned next.
+build. It needs Python 3 only. A reusable GitHub workflow runs the same
+evaluation in CI.
 
 ## Get started
 
@@ -57,6 +58,29 @@ python selfcert-example/kit/review.py record OC-5230-01 --answer yes \
 
 The helper records your answer. It does not decide it.
 
+To evaluate on every push and pull request, add one workflow, for example
+`.github/workflows/selfcert.yml`. Pin the workflow and the kit to the same
+commit SHA of this repository:
+
+```yaml
+name: selfcert
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  selfcert:
+    uses: TakashiNinjouji/selfcert-example/.github/workflows/selfcert.yml@<commit-sha>
+    with:
+      kit-ref: <commit-sha>
+```
+
+The workflow validates the catalog and the Evaluation Log against the
+Gemara v1.6.0 schema and uploads `selfcert-evaluation` with the log,
+`readiness.json` and `decision.json`. Use `working-directory` and `config`
+when the project is not at the repository root. The
+[minimal example](examples/minimal/) is the output of `init` and is
+evaluated this way in this repository's CI.
+
 ## Levels
 
 - **Assess.** Maintainer reviews only. This is what `init` sets up.
@@ -83,8 +107,8 @@ because there is nothing to fail.
 item to the policy, the procedures or a record. Adjust it to your project.
 The templates are concise starting points, not legal advice. They are
 dedicated to the public domain under [CC0-1.0](../LICENSES/CC0-1.0.txt),
-so you can adopt and edit them without attribution. The rest of the kit
-is licensed under Apache-2.0.
+so you can adopt and edit them without attribution. The minimal example
+is under CC0-1.0 too. The rest of the kit is licensed under Apache-2.0.
 
 ## Contents
 
@@ -97,6 +121,8 @@ is licensed under Apache-2.0.
 | `evaluate/catalog.py` | L2 | Regenerates or checks the catalog |
 | `templates/` | L3 and L4, local format | Policy, procedures, evidence mapping and empty records for a new project |
 | `init.py` | | Copies the templates into a project |
+| `examples/minimal/` | L3 and L4, local format | Project created by `init`, evaluated in CI |
+| `../.github/workflows/selfcert.yml` | | Reusable workflow for evaluation, Gemara validation and upload |
 
 ## Configuration
 
