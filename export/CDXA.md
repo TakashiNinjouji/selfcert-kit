@@ -1,8 +1,10 @@
 # CycloneDX 1.7 attestation export
 
 `cdxa.py` writes `selfcert.cdxa.json` next to `readiness.json`. It copies
-the recorded evaluation of all 69 checklist items into unsigned CycloneDX
-1.7 attestations (CDXA). It adds no judgement of its own.
+the recorded evaluation of all 69 checklist items into CycloneDX 1.7
+attestations (CDXA). It adds no judgement of its own. The document itself
+is unsigned. With `attest: true`, the reusable workflow signs it with a
+GitHub artifact attestation outside the document.
 
 ```bash
 python kit/export/cdxa.py fetch-schemas .cache/cdxa-1.7
@@ -64,9 +66,9 @@ to the item or check by name.
 
 ## Not exported
 
-- Conformance and confidence scores, the affirmation and signatures stay
-  empty. The kit records no declaration, and the export refuses a
-  `readiness.json` whose status is not `NOT_DECLARED`.
+- Conformance and confidence scores, the affirmation and the CDXA
+  `signature` fields stay empty. The kit records no declaration, and the
+  export refuses a `readiness.json` whose status is not `NOT_DECLARED`.
 - Project-specific result fields added by evaluator hooks.
 - The completeness rule for the last item of each standard, which depends
   on the other items. Only its result is kept.

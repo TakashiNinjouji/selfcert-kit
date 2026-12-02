@@ -101,10 +101,36 @@ evaluated this way in this repository's CI.
   ```
 
   Maintainer reviews and CI checks appear as separate assessors and
-  attestations. Conformance, affirmation and signatures stay empty.
-  [Mapping and properties](export/CDXA.md). Signing for independent
-  verification is future work. The Rust sample project in this repository
-  shows the wider experiments, including SBOM quality checks.
+  attestations. Conformance, affirmation and the CDXA signature fields stay
+  empty. [Mapping and properties](export/CDXA.md)
+
+  To sign the Evaluation Log, `readiness.json` and the export with a
+  GitHub artifact attestation, set `attest: true` and grant the calling
+  job these permissions:
+
+  ```yaml
+  jobs:
+    selfcert:
+      uses: TakashiNinjouji/selfcert-example/.github/workflows/selfcert.yml@<commit-sha>
+      permissions:
+        contents: read
+        id-token: write
+        attestations: write
+      with:
+        kit-ref: <commit-sha>
+        attest: true
+  ```
+
+  The workflow verifies the signatures after signing. Verify them later
+  with `gh attestation verify <file> --repo <owner>/<repo> --signer-workflow
+  TakashiNinjouji/selfcert-example/.github/workflows/selfcert.yml
+  --predicate-type
+  https://github.com/TakashiNinjouji/selfcert-example/predicates/self-assessment/v1`.
+  A signature shows which repository, workflow and commit produced the
+  files, not that the reviews are adequate. Artifact attestations need a
+  public repository or a GitHub plan that supports them for private ones.
+  The Rust sample project in this repository shows the wider experiments,
+  including SBOM quality checks.
 
 With no technical checks configured, the technical result is `Passed`
 because there is nothing to fail.
