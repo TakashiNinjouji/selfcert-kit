@@ -9,6 +9,14 @@
       "name": "selfcert-example contributors",
       "type": "Human"
     },
+    "mapping-references": [
+      {
+        "id": "OPENCHAIN-SELFCERT-GUIDANCE",
+        "title": "OpenChain self-certification checklist guidance",
+        "version": "1.6.0",
+        "description": "Gemara Guidance Catalog in kit/guidance/openchain-guidance-catalog.json"
+      }
+    ],
     "applicability-groups": [
       {
         "id": "project",
@@ -31,7 +39,6 @@
       "title": "License policy",
       "objective": "Approve the license policy for the defined program",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-01-01",
@@ -41,14 +48,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-01"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-02",
       "title": "Policy communication",
       "objective": "Check onboarding and notification records for every participant",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-02-01",
@@ -58,14 +75,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-02"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-03",
       "title": "Role assignment",
       "objective": "Confirm all compliance duties have assigned owners",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-03-01",
@@ -75,14 +102,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-03"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-04",
       "title": "Required competencies",
       "objective": "Review role-specific skills and criteria",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-04-01",
@@ -92,14 +129,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-04"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-05",
       "title": "Competence assessment",
       "objective": "Assess each participant against those criteria using actual work and training",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-05-01",
@@ -109,14 +156,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-05"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-06",
       "title": "Policy awareness",
       "objective": "Confirm each participant knows the policy and its location",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-06-01",
@@ -126,14 +183,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-06"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-07",
       "title": "Objective awareness",
       "objective": "Confirm each participant acknowledges program objectives",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-07-01",
@@ -143,14 +210,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-07"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-08",
       "title": "Expected contributions",
       "objective": "Confirm each participant acknowledges expected duties",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-08-01",
@@ -160,14 +237,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-08"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-09",
       "title": "Consequences awareness",
       "objective": "Confirm each participant understands consequences of noncompliance",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-09-01",
@@ -177,14 +264,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-09"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-10",
       "title": "Scope process",
       "objective": "Review triggers and decision process for scope changes",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-10-01",
@@ -194,14 +291,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-10"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-11",
       "title": "Scope statement",
       "objective": "Approve the scope statement, including supplied software boundaries and exclusions",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-11-01",
@@ -211,14 +318,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-11"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-12",
       "title": "Rights and obligations review",
       "objective": "Review actual dependency license texts, rights and obligations and chosen alternatives",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-12-01",
@@ -228,14 +345,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-12"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-13",
       "title": "Public inquiry channel",
       "objective": "Test public inquiry channel and record outcome",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-13-01",
@@ -245,14 +372,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-13"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-14",
       "title": "Inquiry response",
       "objective": "Review inquiry handling and escalation procedure",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-14-01",
@@ -262,14 +399,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-14"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-15",
       "title": "Named role holders",
       "objective": "Confirm named role holders and current assignments",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-15-01",
@@ -279,14 +426,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-15"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-16",
       "title": "Staffing and funding",
       "objective": "Confirm sufficient time and funding for operation and escalation",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-16-01",
@@ -296,14 +453,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-16"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-17",
       "title": "Legal expertise",
       "objective": "Confirm access to suitable legal expertise and the escalation route",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-17-01",
@@ -313,14 +480,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-17"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-18",
       "title": "Internal responsibilities",
       "objective": "Confirm responsibility and escalation assignments",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-18-01",
@@ -330,14 +507,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-18"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-19",
       "title": "Noncompliance remediation",
       "objective": "Review correction, withdrawal and closure procedure",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-19-01",
@@ -347,14 +534,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-19"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-20",
       "title": "Component review and archive process",
       "objective": "Review component inventory, approval and archive procedure",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-20-01",
@@ -364,14 +561,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-20"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-21",
       "title": "Component records",
       "objective": "Inspect actual release component records against locked dependencies and archive",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-21-01",
@@ -381,14 +588,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-21"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-22",
       "title": "Binary distribution procedure",
       "objective": "Review binary distribution safeguards even when distribution is not planned",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-22-01",
@@ -398,14 +615,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-22"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-23",
       "title": "Source distribution procedure",
       "objective": "Review source distribution obligations and delivery checklist",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-23-01",
@@ -415,14 +642,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-23"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-24",
       "title": "Integration obligations",
       "objective": "Review integration scenarios and additional obligations",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-24-01",
@@ -432,14 +669,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-24"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-25",
       "title": "Modified OSS",
       "objective": "Review modification detection and upstream notice preservation",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-25-01",
@@ -449,14 +696,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-25"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-26",
       "title": "Incompatible combinations",
       "objective": "Review incompatible combinations and actual dependency license selection",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-26-01",
@@ -466,14 +723,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-26"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-27",
       "title": "Attribution",
       "objective": "Inspect attribution procedure and actual notices; REUSE alone is insufficient",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-27-01",
@@ -483,14 +750,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-27"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-28",
       "title": "Compliance artifact delivery",
       "objective": "Review artifact preparation and delivery procedure",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-28-01",
@@ -500,14 +777,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-28"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-29",
       "title": "Artifact retention",
       "objective": "Review archive retention and retrieval procedure",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-29-01",
@@ -517,14 +804,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-29"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-30",
       "title": "Upstream contribution policy",
       "objective": "Approve upstream contribution policy",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-30-01",
@@ -534,14 +831,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-30"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-31",
       "title": "Contribution procedure",
       "objective": "Review upstream approval, rights and recordkeeping procedure",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-31-01",
@@ -551,14 +858,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-31"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-32",
       "title": "Contribution awareness",
       "objective": "Confirm participant awareness of contribution policy",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-32-01",
@@ -568,14 +885,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-32"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-33",
       "title": "Completeness affirmation",
       "objective": "Confirm complete program evidence and dated maintainer affirmation",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-33-01",
@@ -585,14 +912,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-33"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-5230-34",
       "title": "Periodic conformance review",
       "objective": "Verify dated review for this standard and next review no later than 18 months",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-5230-34-01",
@@ -602,14 +939,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-5230-34"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-01",
       "title": "Security policy",
       "objective": "Approve security assurance policy",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-01-01",
@@ -619,14 +966,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-01"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-02",
       "title": "Policy communication",
       "objective": "Verify policy communication to all participants",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-02-01",
@@ -636,14 +993,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-02"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-03",
       "title": "Role assignment",
       "objective": "Confirm security assurance responsibilities",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-03-01",
@@ -653,14 +1020,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-03"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-04",
       "title": "Competencies",
       "objective": "Review required role-specific security skills",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-04-01",
@@ -670,14 +1047,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-04"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-05",
       "title": "Participant register",
       "objective": "Verify participant roster and role assignment",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-05-01",
@@ -687,14 +1074,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-05"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-06",
       "title": "Competence assessment",
       "objective": "Assess security competence against role criteria",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-06-01",
@@ -704,14 +1101,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-06"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-07",
       "title": "Process review records",
       "objective": "Inspect dated process reviews and change records",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-07-01",
@@ -721,14 +1128,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-07"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-08",
       "title": "Alignment with practices and roles",
       "objective": "Review alignment with current project practices and staffing",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-08-01",
@@ -738,14 +1155,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-08"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-09",
       "title": "Policy awareness",
       "objective": "Confirm security policy awareness",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-09-01",
@@ -755,14 +1182,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-09"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-10",
       "title": "Objective awareness",
       "objective": "Confirm security objectives awareness",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-10-01",
@@ -772,14 +1209,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-10"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-11",
       "title": "Expected contributions",
       "objective": "Confirm expected security contributions awareness",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-11-01",
@@ -789,14 +1236,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-11"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-12",
       "title": "Consequences awareness",
       "objective": "Confirm consequences of noncompliance awareness",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-12-01",
@@ -806,14 +1263,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-12"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-13",
       "title": "Scope",
       "objective": "Approve scope and limits",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-13-01",
@@ -823,14 +1290,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-13"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-14",
       "title": "Performance metrics",
       "objective": "Review defined metrics and measurement method",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-14-01",
@@ -840,14 +1317,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-14"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-15",
       "title": "Continuous improvement evidence",
       "objective": "Inspect actual improvement and review records",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-15-01",
@@ -857,14 +1344,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-15"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-16",
       "title": "Threat identification",
       "objective": "Review the threat model and residual risks for the supplied software and its build and release process",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-16-01",
@@ -874,14 +1371,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-16"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-17",
       "title": "Known vulnerability detection",
       "objective": "Review vulnerability detection sources, coverage and actual results",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-17-01",
@@ -891,14 +1398,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-17"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-18",
       "title": "Vulnerability follow-up",
       "objective": "Review tracking, triage and corrective action procedure",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-18-01",
@@ -908,14 +1425,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-18"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-19",
       "title": "User notification",
       "objective": "Review notification triggers and communication procedure",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-19-01",
@@ -925,14 +1452,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-19"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-20",
       "title": "Post-release monitoring",
       "objective": "Verify monitoring of all supported supplied software",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-20-01",
@@ -942,14 +1479,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-20"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-21",
       "title": "Repeated pre-release security testing",
       "objective": "Review repeated security tests and release checks; build alone is insufficient",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-21-01",
@@ -959,14 +1506,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-21"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-22",
       "title": "Risk treatment gate",
       "objective": "Review risk treatment and release approval gate",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-22-01",
@@ -976,14 +1533,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-22"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-23",
       "title": "Risk information export",
       "objective": "Review export of risk information with appropriate redaction",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-23-01",
@@ -993,14 +1560,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-23"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-24",
       "title": "Vulnerability inquiry channel",
       "objective": "Test monitored vulnerability inquiry channel",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-24-01",
@@ -1010,14 +1587,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-24"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-25",
       "title": "Inquiry response procedure",
       "objective": "Review confidential inquiry response and escalation",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-25-01",
@@ -1027,14 +1614,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-25"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-26",
       "title": "Named roles",
       "objective": "Confirm named security roles",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-26-01",
@@ -1044,14 +1641,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-26"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-27",
       "title": "Resources",
       "objective": "Confirm adequate staffing and resources for security duties",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-27-01",
@@ -1061,14 +1668,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-27"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-28",
       "title": "Security expertise",
       "objective": "Confirm access to suitable vulnerability expertise and escalation",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-28-01",
@@ -1078,14 +1695,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-28"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-29",
       "title": "Security responsibilities",
       "objective": "Review security responsibility assignment procedure",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-29-01",
@@ -1095,14 +1722,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-29"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-30",
       "title": "Lifecycle component inventory process",
       "objective": "Review inventory and source archive across supported lifecycle",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-30-01",
@@ -1112,14 +1749,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-30"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-31",
       "title": "Component records",
       "objective": "Inspect component records and actual archive",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-31-01",
@@ -1129,14 +1776,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-31"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-32",
       "title": "Vulnerability resolution process",
       "objective": "Review vulnerability resolution workflow",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-32-01",
@@ -1146,14 +1803,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-32"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-33",
       "title": "Vulnerability action records",
       "objective": "Inspect vulnerability register including no-action decisions and no-findings scan records",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-33-01",
@@ -1163,14 +1830,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-33"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-34",
       "title": "Completeness affirmation",
       "objective": "Confirm complete program evidence and dated maintainer affirmation",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-34-01",
@@ -1180,14 +1857,24 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-34"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     },
     {
       "id": "OC-18974-35",
       "title": "Periodic review",
       "objective": "Verify dated review for this standard and next review no later than 18 months",
       "group": "project",
-      "state": "Active",
       "assessment-requirements": [
         {
           "id": "OC-18974-35-01",
@@ -1197,7 +1884,18 @@
           ],
           "state": "Active"
         }
-      ]
+      ],
+      "guidelines": [
+        {
+          "reference-id": "OPENCHAIN-SELFCERT-GUIDANCE",
+          "entries": [
+            {
+              "reference-id": "OC-18974-35"
+            }
+          ]
+        }
+      ],
+      "state": "Active"
     }
   ]
 }
