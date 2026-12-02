@@ -71,7 +71,10 @@ because there is nothing to fail.
 `compliance/technical-results.json` and empty records under
 `compliance/records/`. The default evidence mapping points each checklist
 item to the policy, the procedures or a record. Adjust it to your project.
-The templates are concise starting points, not legal advice.
+The templates are concise starting points, not legal advice. They are
+dedicated to the public domain under [CC0-1.0](../LICENSES/CC0-1.0.txt),
+so you can adopt and edit them without attribution. The rest of the kit
+is licensed under Apache-2.0.
 
 ## Contents
 
