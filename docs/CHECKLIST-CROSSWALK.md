@@ -63,7 +63,7 @@ conditions still need maintainer scope decisions.
 | 5, Q31 | `OC-5230-31` | Match | Contribution procedure and approval record | Check approval references and contribution records | Judge rights and approval process |
 | 5, Q32 | `OC-5230-32` | Gap: awareness alone misses the documented process for informing all participants | Awareness procedure and roster acknowledgments | Check acknowledgment coverage and versions | Confirm the procedure reaches all participants |
 | 6, Q33 | `OC-5230-33` | Scope: affirmation needs evidence for all requirements | Approved evidence index and dated affirmation | Check completeness, dates and digest references | Review sufficiency and authority |
-| 6, Q34 | `OC-5230-34` | Gap: next review date alone does not prove periodic review | Completed review history and next due date | Check actual review intervals and due date | Confirm substance and scope of completed reviews |
+| 6, Q34 | `OC-5230-34` | Gap: next review date alone does not prove periodic review | Latest actual review and next due date | Check elapsed time at evaluation date, as for `OC-18974-35` | Confirm substance and scope of completed reviews and that they recur |
 
 ## ISO/IEC 18974
 

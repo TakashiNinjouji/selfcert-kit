@@ -7,7 +7,7 @@ Version 1 checklists (2025-08-18). They cover parts of A06, A14 and A19.
 
 | Local ID | Machine check | Evidence and human review |
 | --- | --- | --- |
-| `OC-5230-34` | Check each gap between observed completion dates and the time since the latest completion. The deadline is 18 calendar months from the preceding completion, inclusive. | At least two distinct completed dates establish one observable interval. Confirm the history covers the program and that each applicable review occurred. |
+| `OC-5230-34` | Check whether the latest completion falls on or after the date 18 calendar months before evaluation and on or before the evaluation date. | Provide the latest completed review for ISO/IEC 5230 and confirm its scope and content. |
 | `OC-18974-35` | Check whether the latest completion falls on or after the date 18 calendar months before evaluation and on or before the evaluation date. | Provide the latest completed review for ISO/IEC 18974 and confirm its scope and content. |
 
 Calendar shifts use the final day of the target month when the original
@@ -38,3 +38,16 @@ reviews, incomplete history, missing and future dates, scheduled reviews
 and the other standard. The checklist catalog and evaluation log passed
 Gemara CUE validation. With the real empty review history, both machine
 results were `UNKNOWN`; all 69 human answers remained `pending`.
+
+## One rule for both questions
+
+The ISO/IEC 5230 check originally required at least two completed dates
+and checked each interval between them, because checklist Q34 asks that
+conformance is reviewed at least every 18 months. A program on its first
+declaration has no earlier review, so Q34 could not pass. The verification
+material of both standards (5230 §3.6.2.1 and 18974 §4.4.2.1) asks for a
+document affirming conformance within the past 18 months of obtaining
+conformance, and 18974 Q35 asks for a review within the last 18 months.
+The 5230 check now uses the 18974 rule. No OpenChain guidance on first
+declarations was found, so this is a project reading. Gaps between earlier
+reviews are no longer checked. The maintainer confirms that reviews recur.
