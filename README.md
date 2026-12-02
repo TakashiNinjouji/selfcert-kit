@@ -6,8 +6,72 @@ checklists. It turns maintainer reviews and technical check results into
 a Gemara Evaluation Log and a fail-closed decision. It does not certify
 anything or issue a declaration.
 
-This directory holds the first part of the kit. Templates, an `init`
-script and a reusable workflow are planned next.
+The kit adds files to a project and does not change its source code or
+build. It needs Python 3 only. A reusable GitHub workflow is planned next.
+
+## Get started
+
+1. Copy the templates into your project. Existing files are kept.
+
+   ```bash
+   git clone https://github.com/TakashiNinjouji/selfcert-example
+   python selfcert-example/kit/init.py --target . --project my-project --maintainer my-github-login
+   ```
+
+2. Evaluate. Every item starts as `Unknown`.
+
+   ```bash
+   python selfcert-example/kit/evaluate/selfcert.py evaluate
+   python selfcert-example/kit/evaluate/selfcert.py decide
+   ```
+
+   The evaluator writes `output/readiness.json` and the Gemara
+   Evaluation Log `output/gemara-checklist-evaluation.json`.
+
+3. Complete `POLICY.md` and `compliance/PROCEDURES.md`, replacing each
+   `TODO:` line. Then record your reviews in
+   `compliance/records/assessments.json`, one checklist item at a time:
+
+   ```json
+   {
+     "id": "OC-5230-01",
+     "answer": "yes",
+     "reviewer": "my-github-login",
+     "reviewedAt": "2026-12-02",
+     "rationale": "Adopted POLICY.md version 1.0",
+     "evidence": [{"path": "POLICY.md", "sha256": "<sha256 of POLICY.md>"}]
+   }
+   ```
+
+   The item becomes `Passed` when every file listed for it in
+   `compliance/checklist.json` is reviewed with a matching digest. Editing
+   a reviewed file returns the item to `Unknown`.
+
+## Levels
+
+- **Assess.** Maintainer reviews only. This is what `init` sets up.
+- **Connect.** Write technical results to
+  `compliance/technical-results.json` as `[{"id": "<check>", "exit": 0}]`,
+  list the check IDs under `technicalChecks` in `selfcert.json`, and assign
+  them to items in `compliance/checklist.json`. Those items are evaluated as
+  `hybrid`. Language-specific adapters, such as one for Rust with
+  `cargo deny`, `cargo audit` and REUSE, are future work.
+- **Attest.** Planned: export the evaluation log to CycloneDX attestations
+  (CDXA), and sign it for independent verification. The Rust sample
+  project in this repository shows the wider experiments, including SBOM
+  quality checks.
+
+With no technical checks configured, the technical result is `Passed`
+because there is nothing to fail.
+
+## Templates
+
+`init` creates `selfcert.json`, `POLICY.md`, `compliance/PROCEDURES.md`,
+`compliance/checklist.json`, `compliance/parameters.json`, an empty
+`compliance/technical-results.json` and empty records under
+`compliance/records/`. The default evidence mapping points each checklist
+item to the policy, the procedures or a record. Adjust it to your project.
+The templates are concise starting points, not legal advice.
 
 ## Contents
 
@@ -18,10 +82,12 @@ script and a reusable workflow are planned next.
 | `evaluate/selfcert.py` | L5 and L6 | Evaluation, Gemara Evaluation Log and fail-closed decision |
 | `evaluate/review_dates.py` | L5 | Calendar checks for the two periodic review questions |
 | `evaluate/catalog.py` | L2 | Regenerates or checks the catalog |
+| `templates/` | L3 and L4, local format | Policy, procedures, evidence mapping and empty records for a new project |
+| `init.py` | | Copies the templates into a project |
 
-## How a project uses it
+## Configuration
 
-A project supplies three things, and the kit needs only Python:
+A project supplies three things:
 
 - `selfcert.json` with the locations of its records and settings
 - an evidence mapping with one entry per checklist ID. Each entry may list
