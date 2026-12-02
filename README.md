@@ -114,10 +114,6 @@ Checks listed in `gatingChecks` in `selfcert.json` decide the technical
 result. Other configured checks only inform the items they are assigned
 to, which suits evidence that is not available on the first run.
 
-Set `timezone` in `selfcert.json`, for example `Asia/Tokyo`, so that a
-review dated in the maintainer's local time is not treated as future-dated
-by a runner in UTC.
-
 A mapping entry can also name `recordRequirements`, the record fields that
 must be filled for a `yes` answer, and `conditionalEvidence`, evidence that
 applies only under a condition the project reports, such as a distributed
@@ -136,6 +132,10 @@ answer or a failed technical check gives `Failed`. Every other case gives
 
 See the root [selfcert.json](../selfcert.json) for the sample project's
 configuration.
+
+Set `timezone` in `selfcert.json`, for example `Asia/Tokyo`, so that a
+review dated in the maintainer's local time is not treated as future-dated
+by a runner in UTC.
 
 ## Limits
 
