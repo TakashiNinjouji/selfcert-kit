@@ -1,5 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Calendar checks on reported completion dates for two OpenChain questions."""
+"""Calendar checks on reported completion dates for two OpenChain questions.
+
+Both questions use the same rule: the latest completed program conformance
+review for the standard falls within the 18 calendar months before the
+evaluation date. This follows ISO/IEC 18974 Q35 and the verification
+material shared by both standards, which asks for a document affirming
+conformance within the past 18 months. A first declaration therefore needs
+one completed review. Recurring intervals are not checked.
+"""
 from calendar import monthrange
 from datetime import date
 
@@ -43,44 +51,27 @@ def check_dates(item_id, records, as_of):
             dates.add(completed)
 
     dates = sorted(dates)
-    evidence = 'Dated, completed program conformance review records for ISO/IEC ' + standard
-    if standard == '5230':
-        evidence += ', including at least two distinct completion dates to check cadence'
-    checks = {}
-    if standard == '5230':
-        intervals = zip(dates, dates[1:])
-        if len(dates) < 2 or issue:
-            checks['observedIntervals'] = 'UNKNOWN'
-        elif any(later > shift_months(earlier, 18) for earlier, later in intervals):
-            checks['observedIntervals'] = 'FAIL'
-        else:
-            checks['observedIntervals'] = 'PASS'
-        checks['currentInterval'] = (
-            'UNKNOWN' if not dates or issue
-            else 'PASS' if as_of <= shift_months(dates[-1], 18) else 'FAIL'
-        )
-    else:
-        checks['latestWithin18Months'] = (
+    checks = {
+        'latestWithin18Months': (
             'UNKNOWN' if not dates or issue
             else 'PASS' if dates[-1] >= shift_months(as_of, -18) else 'FAIL'
-        )
+        ),
+    }
 
     issues = []
     if issue:
         issues.append(issue)
     if not dates:
         issues.append('No completed review date for this standard')
-    elif standard == '5230' and len(dates) < 2:
-        issues.append('At least two distinct completed dates are needed to check recurring intervals')
     if 'FAIL' in checks.values():
-        issues.append('Observed review schedule exceeds the 18-month condition')
+        issues.append('The latest completed review is older than 18 months')
     return {
         'reference': reference,
         'asOf': as_of.isoformat(),
         'completedDates': [d.isoformat() for d in dates],
         'status': 'FAIL' if 'FAIL' in checks.values() else 'UNKNOWN' if 'UNKNOWN' in checks.values() else 'PASS',
         'checks': checks,
-        'evidenceNeeded': evidence,
+        'evidenceNeeded': 'A dated, completed program conformance review record for ISO/IEC ' + standard,
         'issues': issues,
-        'humanReview': 'Confirm record authenticity, review scope and substance, and completeness of the history.',
+        'humanReview': 'Confirm record authenticity and that the review covered this standard.',
     }
