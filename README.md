@@ -8,23 +8,27 @@ anything or issue a declaration.
 
 The kit adds files to a project and does not change its source code or
 build. Evaluation needs Python 3 only, and schema validation of the
-CycloneDX export needs `kit/requirements.txt`. A reusable GitHub workflow
+CycloneDX export needs `requirements.txt`. A reusable GitHub workflow
 runs the same evaluation in CI.
+
+The kit was developed in
+[selfcert-example](https://github.com/TakashiNinjouji/selfcert-example), a
+Rust sample project that uses it, and was moved here with its history.
 
 ## Get started
 
 1. Copy the templates into your project. Existing files are kept.
 
    ```bash
-   git clone https://github.com/TakashiNinjouji/selfcert-example
-   python selfcert-example/kit/init.py --target . --project my-project --maintainer my-github-login
+   git clone https://github.com/TakashiNinjouji/selfcert-kit
+   python selfcert-kit/init.py --target . --project my-project --maintainer my-github-login
    ```
 
 2. Evaluate. Every item starts as `Needs Review`.
 
    ```bash
-   python selfcert-example/kit/evaluate/selfcert.py evaluate
-   python selfcert-example/kit/evaluate/selfcert.py decide
+   python selfcert-kit/evaluate/selfcert.py evaluate
+   python selfcert-kit/evaluate/selfcert.py decide
    ```
 
    The evaluator writes `output/readiness.json` and the Gemara
@@ -52,8 +56,8 @@ runs the same evaluation in CI.
 To see what an item needs and record a review with computed digests:
 
 ```bash
-python selfcert-example/kit/review.py show OC-5230-01
-python selfcert-example/kit/review.py record OC-5230-01 --answer yes \
+python selfcert-kit/review.py show OC-5230-01
+python selfcert-kit/review.py record OC-5230-01 --answer yes \
     --reviewer my-github-login --rationale "Adopted POLICY.md version 1.0"
 ```
 
@@ -70,7 +74,7 @@ permissions:
   contents: read
 jobs:
   selfcert:
-    uses: TakashiNinjouji/selfcert-example/.github/workflows/selfcert.yml@<commit-sha>
+    uses: TakashiNinjouji/selfcert-kit/.github/workflows/selfcert.yml@<commit-sha>
     with:
       kit-ref: <commit-sha>
 ```
@@ -97,8 +101,8 @@ evaluated this way in this repository's CI.
   (CDXA) and validate them against the pinned official schema:
 
   ```bash
-  python selfcert-example/kit/export/cdxa.py fetch-schemas .cache/cdxa-1.7
-  python selfcert-example/kit/export/cdxa.py export --schemas .cache/cdxa-1.7 --commit "$(git rev-parse HEAD)"
+  python selfcert-kit/export/cdxa.py fetch-schemas .cache/cdxa-1.7
+  python selfcert-kit/export/cdxa.py export --schemas .cache/cdxa-1.7 --commit "$(git rev-parse HEAD)"
   ```
 
   Maintainer reviews and CI checks appear as separate assessors and
@@ -112,7 +116,7 @@ evaluated this way in this repository's CI.
   ```yaml
   jobs:
     selfcert:
-      uses: TakashiNinjouji/selfcert-example/.github/workflows/selfcert.yml@<commit-sha>
+      uses: TakashiNinjouji/selfcert-kit/.github/workflows/selfcert.yml@<commit-sha>
       permissions:
         contents: read
         id-token: write
@@ -124,9 +128,9 @@ evaluated this way in this repository's CI.
 
   The workflow verifies the signatures after signing. Verify them later
   with `gh attestation verify <file> --repo <owner>/<repo> --signer-workflow
-  TakashiNinjouji/selfcert-example/.github/workflows/selfcert.yml
+  TakashiNinjouji/selfcert-kit/.github/workflows/selfcert.yml
   --predicate-type
-  https://github.com/TakashiNinjouji/selfcert-example/predicates/self-assessment/v1`.
+  https://github.com/TakashiNinjouji/selfcert-kit/predicates/self-assessment/v1`.
   A signature shows which repository, workflow and commit produced the
   files, not that the reviews are adequate. Artifact attestations need a
   public repository or a GitHub plan that supports them for private ones.
@@ -154,8 +158,8 @@ writes three Gemara v1.6.0 documents whose schemas are still experimental:
   per gate, citing the items that are not `Passed`.
 
 ```bash
-python selfcert-example/kit/export/gemara.py policy
-python selfcert-example/kit/export/gemara.py enforcement   # after evaluate and decide
+python selfcert-kit/export/gemara.py policy
+python selfcert-kit/export/gemara.py enforcement   # after evaluate and decide
 ```
 
 The evaluation does not read the Policy or the Enforcement Log, and
@@ -171,7 +175,7 @@ experimental schema can affect the evaluation.
 `compliance/records/`. The default evidence mapping points each checklist
 item to the policy, the procedures or a record. Adjust it to your project.
 The templates are concise starting points, not legal advice. They are
-dedicated to the public domain under [CC0-1.0](../LICENSES/CC0-1.0.txt),
+dedicated to the public domain under [CC0-1.0](LICENSES/CC0-1.0.txt),
 so you can adopt and edit them without attribution. The minimal example
 is under CC0-1.0 too. The rest of the kit is licensed under Apache-2.0.
 
@@ -190,7 +194,7 @@ is under CC0-1.0 too. The rest of the kit is licensed under Apache-2.0.
 | `templates/` | L3 and L4, local format | Policy, procedures, evidence mapping and empty records for a new project |
 | `init.py` | | Copies the templates into a project |
 | `examples/minimal/` | L3 and L4, local format | Project created by `init`, evaluated in CI |
-| `../.github/workflows/selfcert.yml` | | Reusable workflow for evaluation, Gemara and CDXA validation and upload |
+| `.github/workflows/selfcert.yml` | | Reusable workflow for evaluation, Gemara and CDXA validation and upload |
 
 ## Configuration
 
@@ -228,8 +232,8 @@ These are Gemara result values, ordered `Failed`, `Unknown`,
 `Needs Review`, `Passed` from the most severe. Editing reviewed evidence
 returns the item to `Needs Review`.
 
-See the root [selfcert.json](../selfcert.json) for the sample project's
-configuration.
+See [selfcert.json](https://github.com/TakashiNinjouji/selfcert-example/blob/main/selfcert.json) in
+selfcert-example for a configuration with technical checks.
 
 Set `timezone` in `selfcert.json`, for example `Asia/Tokyo`, so that a
 review dated in the maintainer's local time is not treated as future-dated
@@ -245,3 +249,31 @@ by a runner in UTC.
   documents, not their substance.
 - The evaluation uses only the L2 catalog and the L5 log. The L1, L3 and L6
   Gemara documents are reference exports to experimental schemas.
+
+## Feedback and contributions
+
+Feedback on the evidence model, the evaluation rules and their limits is
+welcome. For public issues, include the commit or CI run and the steps to
+reproduce. Follow the DCO and REUSE requirements when contributing, and
+use the private reporting process for vulnerabilities.
+[Issues](https://github.com/TakashiNinjouji/selfcert-kit/issues) ·
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+## Maintenance
+
+Maintained by one person, [@TakashiNinjouji](https://github.com/TakashiNinjouji).
+
+OpenChain is a trademark of the Linux Foundation. This project is not
+affiliated with or endorsed by the OpenChain Project, the Gemara project
+or the Privateer project.
+
+## License
+
+Licensed under [Apache-2.0](LICENSE). The templates in
+[templates/](templates/) and the [minimal example](examples/minimal/) are
+dedicated to the public domain under [CC0-1.0](LICENSES/CC0-1.0.txt).
+[REUSE.toml](REUSE.toml) records the license of each file. The checklist
+catalogs paraphrase the official OpenChain self-certification checklists,
+which are dedicated to the public domain under CC0-1.0 and remain
+authoritative; [guidance/sources.json](guidance/sources.json) pins them.
+Copyright 2026 selfcert-kit contributors.
