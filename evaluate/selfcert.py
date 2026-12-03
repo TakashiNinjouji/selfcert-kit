@@ -360,13 +360,25 @@ def run(config, as_of=None, *, root='.', item_hooks=None, evidence_hooks=None, r
     (out / 'readiness.json').write_text(json.dumps(report, indent=2) + '\n')
     log = evaluation_log(results, config, now.isoformat())
     (out / 'gemara-checklist-evaluation.json').write_text(json.dumps(log, indent=2) + '\n')
-    (out / 'project-checks.json').write_text(json.dumps(
-        project_checks(rows, reviews, item_hooks, evidence_hooks, conditions), indent=2) + '\n')
+    import checklogs
+    checks = project_checks(rows, reviews, item_hooks, evidence_hooks, conditions)
+    stamp = now.isoformat()
+    documents = {
+        'gemara-technical-checks.json': checklogs.technical_catalog(config),
+        'gemara-technical-evaluation.json': checklogs.technical_log(config, technical, stamp),
+        'gemara-project-checks.json': checklogs.project_checks_log(rows, checks, stamp, config),
+    }
+    for name, doc in documents.items():
+        path = out / name
+        if doc is None:
+            path.unlink(missing_ok=True)
+        else:
+            path.write_text(json.dumps(doc, indent=2) + '\n')
     return report
 
 
 def project_checks(rows, reviews, item_hooks=None, evidence_hooks=None, conditions=None):
-    """Outcomes of the project's own hooks, for evaluators that cannot run Python hooks."""
+    """Outcomes of the project's own hooks, written as gemara-project-checks.json for other evaluators."""
     by_id = {x['id']: x for x in reviews}
     rows_by_id = {r['id']: r for r in rows}
     return {
