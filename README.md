@@ -249,3 +249,31 @@ by a runner in UTC.
   documents, not their substance.
 - The evaluation uses only the L2 catalog and the L5 log. The L1, L3 and L6
   Gemara documents are reference exports to experimental schemas.
+
+## Feedback and contributions
+
+Feedback on the evidence model, the evaluation rules and their limits is
+welcome. For public issues, include the commit or CI run and the steps to
+reproduce. Follow the DCO and REUSE requirements when contributing, and
+use the private reporting process for vulnerabilities.
+[Issues](https://github.com/TakashiNinjouji/selfcert-kit/issues) ·
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+## Maintenance
+
+Maintained by one person, [@TakashiNinjouji](https://github.com/TakashiNinjouji).
+
+OpenChain is a trademark of the Linux Foundation. This project is not
+affiliated with or endorsed by the OpenChain Project, the Gemara project
+or the Privateer project.
+
+## License
+
+Licensed under [Apache-2.0](LICENSE). The templates in
+[templates/](templates/) and the [minimal example](examples/minimal/) are
+dedicated to the public domain under [CC0-1.0](LICENSES/CC0-1.0.txt).
+[REUSE.toml](REUSE.toml) records the license of each file. The checklist
+catalogs paraphrase the official OpenChain self-certification checklists,
+which are dedicated to the public domain under CC0-1.0 and remain
+authoritative; [guidance/sources.json](guidance/sources.json) pins them.
+Copyright 2026 selfcert-kit contributors.
