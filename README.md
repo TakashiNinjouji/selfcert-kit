@@ -195,6 +195,13 @@ What Gemara v1.6.0 cannot express is kept in local supplements, each
 listed with the condition for removing it in
 [GEMARA-SUPPLEMENTS.md](GEMARA-SUPPLEMENTS.md).
 
+How the paraphrased questions correspond to the official checklists is
+recorded in [docs/CHECKLIST-CROSSWALK.md](docs/CHECKLIST-CROSSWALK.md), and
+the rule for the two periodic review questions in
+[docs/REVIEW-DATES.md](docs/REVIEW-DATES.md). The research records of the
+experiment behind the kit are in
+[self-assessment-automation/lab](https://github.com/self-assessment-automation/lab).
+
 ## Templates
 
 `init` creates `selfcert.json`, `POLICY.md`, `compliance/PROCEDURES.md`,
