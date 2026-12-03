@@ -85,9 +85,12 @@ jobs:
         run: |
           "$RUNNER_TEMP/bin/cue" vet -c -d '#ControlCatalog' . "$KIT/controls/openchain-checklist-controls.json"
           "$RUNNER_TEMP/bin/cue" vet -c -d '#EvaluationLog' . "$OUT/gemara-checklist-evaluation.json"
-          for f in "$OUT"/gemara-reviews-*.json; do
+          for f in "$OUT"/gemara-reviews-*.json "$OUT"/gemara-technical-evaluation.json "$OUT"/gemara-project-checks.json; do
             if [ -e "$f" ]; then "$RUNNER_TEMP/bin/cue" vet -c -d '#EvaluationLog' . "$f"; fi
           done
+          if [ -e "$OUT/gemara-technical-checks.json" ]; then
+            "$RUNNER_TEMP/bin/cue" vet -c -d '#ControlCatalog' . "$OUT/gemara-technical-checks.json"
+          fi
           # Experimental schemas in Gemara v1.6.0; reference exports only
           "$RUNNER_TEMP/bin/cue" vet -c -d '#GuidanceCatalog' . "$KIT/guidance/openchain-guidance-catalog.json"
           "$RUNNER_TEMP/bin/cue" vet -c -d '#Policy' . "$OUT/gemara-policy.json"
@@ -123,7 +126,9 @@ jobs:
             ${{ inputs.working-directory }}/${{ steps.evaluate.outputs.output }}/gemara-policy.json
             ${{ inputs.working-directory }}/${{ steps.evaluate.outputs.output }}/gemara-enforcement.json
             ${{ inputs.working-directory }}/${{ steps.evaluate.outputs.output }}/gemara-reviews-*.json
-            ${{ inputs.working-directory }}/${{ steps.evaluate.outputs.output }}/project-checks.json
+            ${{ inputs.working-directory }}/${{ steps.evaluate.outputs.output }}/gemara-technical-checks.json
+            ${{ inputs.working-directory }}/${{ steps.evaluate.outputs.output }}/gemara-technical-evaluation.json
+            ${{ inputs.working-directory }}/${{ steps.evaluate.outputs.output }}/gemara-project-checks.json
             ${{ inputs.working-directory }}/${{ steps.evaluate.outputs.output }}/pvtr-checklist-evaluation.json
             ${{ inputs.working-directory }}/${{ steps.evaluate.outputs.output }}/pvtr-parity.json
           if-no-files-found: warn
