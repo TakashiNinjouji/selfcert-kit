@@ -77,13 +77,18 @@ jobs:
     uses: TakashiNinjouji/selfcert-kit/.github/workflows/selfcert.yml@<commit-sha>
     with:
       kit-ref: <commit-sha>
+      # Optional: also evaluate with the selfcert-pvtr Privateer plugin and compare
+      pvtr-ref: <selfcert-pvtr-commit-sha>
 ```
 
 The workflow validates the catalog and the Evaluation Log against the
 Gemara v1.6.0 schema, writes and validates the Gemara reference exports,
 exports and validates `selfcert.cdxa.json`, and
 uploads `selfcert-evaluation` with the log, `readiness.json`,
-`decision.json`, the exports and the CDXA file. Use `working-directory` and `config`
+`decision.json`, the exports and the CDXA file. With `pvtr-ref`, it
+also evaluates the project with the
+[selfcert-pvtr](https://github.com/TakashiNinjouji/selfcert-pvtr) Privateer
+plugin at that commit and fails unless all 69 results match. Use `working-directory` and `config`
 when the project is not at the repository root. The
 [minimal example](examples/minimal/) is the output of `init` and is
 evaluated this way in this repository's CI.
@@ -157,15 +162,34 @@ writes three Gemara v1.6.0 documents whose schemas are still experimental:
 - `output/gemara-enforcement.json`, an Enforcement Log (L6) with one action
   per gate, citing the items that are not `Passed`.
 
+The kit also writes `output/gemara-reviews-<login>.json`, an Evaluation
+Log (L5) of each reviewer's recorded answers. A `yes` is `Passed` and a
+`no` is `Failed`; each entry cites the reviewed files with the recorded
+SHA-256 as evidence. Pending answers are not reviews and are left out.
+The logs are derived from the review records, which stay the source.
+
 ```bash
 python selfcert-kit/export/gemara.py policy
 python selfcert-kit/export/gemara.py enforcement   # after evaluate and decide
+python selfcert-kit/export/gemara.py reviews
+python selfcert-kit/evaluate/parity.py output/gemara-checklist-evaluation.json output/pvtr-checklist-evaluation.json
 ```
 
-The evaluation does not read the Policy or the Enforcement Log, and
+The Policy states the review age limit as a parameter of each assessment
+plan, and references the evidence mapping and `selfcert.json` as local
+supplements for what a Policy cannot state. `evaluate` also writes
+`output/project-checks.json` with the outcomes of a project's own hooks.
+The selfcert-pvtr plugin evaluates from the Policy, the review logs and
+these supplements; `parity.py` compares its log with the kit's.
+
+The Python evaluation does not read the Policy or the Enforcement Log, and
 `selfcert.py decide` reads the Evaluation Log rather than `readiness.json`.
 Because the checklist comes from the Guidance Catalog, a change to that
 experimental schema can affect the evaluation.
+
+What Gemara v1.6.0 cannot express is kept in local supplements, each
+listed with the condition for removing it in
+[GEMARA-SUPPLEMENTS.md](GEMARA-SUPPLEMENTS.md).
 
 ## Templates
 
@@ -190,7 +214,8 @@ is under CC0-1.0 too. The rest of the kit is licensed under Apache-2.0.
 | `evaluate/review_dates.py` | L5 | Calendar checks for the two periodic review questions |
 | `evaluate/catalog.py` | L1 and L2 | Reads the Guidance Catalog, checks its sources, and regenerates or checks the Control Catalog |
 | `export/cdxa.py` | | CycloneDX 1.7 attestation export and pinned schema validation |
-| `export/gemara.py` | L3 and L6, Gemara Policy and Enforcement Log (experimental) | Reference exports of the project's policy and gates |
+| `export/gemara.py` | L3, L5 and L6 | Policy and Enforcement Log (experimental) and the reviewers' Evaluation Logs |
+| `evaluate/parity.py` | L5 | Compares two checklist Evaluation Logs item by item |
 | `templates/` | L3 and L4, local format | Policy, procedures, evidence mapping and empty records for a new project |
 | `init.py` | | Copies the templates into a project |
 | `examples/minimal/` | L3 and L4, local format | Project created by `init`, evaluated in CI |

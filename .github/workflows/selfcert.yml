@@ -21,6 +21,10 @@ on:
         description: Commit, tag or branch of the kit; pin a commit SHA
         type: string
         default: main
+      pvtr-ref:
+        description: Also evaluate with the selfcert-pvtr Privateer plugin at this commit and compare the results; empty to skip
+        type: string
+        default: ''
       attest:
         description: Sign the results with a GitHub artifact attestation (the caller grants id-token and attestations write)
         type: boolean
@@ -72,6 +76,7 @@ jobs:
           python "$KIT/evaluate/selfcert.py" decide --config "$CONFIG" > "$out/decision.json"
           python "$KIT/export/gemara.py" policy --config "$CONFIG"
           python "$KIT/export/gemara.py" enforcement --config "$CONFIG"
+          python "$KIT/export/gemara.py" reviews --config "$CONFIG"
           jq -r '"Readiness: " + .readiness + " / Pending: " + (.pending|tostring) + " / Status: " + .status' "$out/readiness.json" >> "$GITHUB_STEP_SUMMARY"
       - name: Validate Gemara documents against pinned schema
         working-directory: ${{ runner.temp }}/gemara
@@ -80,10 +85,25 @@ jobs:
         run: |
           "$RUNNER_TEMP/bin/cue" vet -c -d '#ControlCatalog' . "$KIT/controls/openchain-checklist-controls.json"
           "$RUNNER_TEMP/bin/cue" vet -c -d '#EvaluationLog' . "$OUT/gemara-checklist-evaluation.json"
+          for f in "$OUT"/gemara-reviews-*.json; do
+            if [ -e "$f" ]; then "$RUNNER_TEMP/bin/cue" vet -c -d '#EvaluationLog' . "$f"; fi
+          done
           # Experimental schemas in Gemara v1.6.0; reference exports only
           "$RUNNER_TEMP/bin/cue" vet -c -d '#GuidanceCatalog' . "$KIT/guidance/openchain-guidance-catalog.json"
           "$RUNNER_TEMP/bin/cue" vet -c -d '#Policy' . "$OUT/gemara-policy.json"
           "$RUNNER_TEMP/bin/cue" vet -c -d '#EnforcementLog' . "$OUT/gemara-enforcement.json"
+      - name: Evaluate with the Privateer plugin and compare
+        if: ${{ inputs.pvtr-ref != '' }}
+        env:
+          PVTR_REF: ${{ inputs.pvtr-ref }}
+          OUT: ${{ steps.evaluate.outputs.output }}
+        run: |
+          GOBIN="$RUNNER_TEMP/bin" go install "github.com/TakashiNinjouji/selfcert-pvtr/cmd/selfcert-pvtr@$PVTR_REF"
+          "$RUNNER_TEMP/bin/selfcert-pvtr" evaluate --root . --config "$CONFIG" --out "$OUT/pvtr-checklist-evaluation.json"
+          (cd "$RUNNER_TEMP/gemara" && "$RUNNER_TEMP/bin/cue" vet -c -d '#EvaluationLog' . "$OLDPWD/$OUT/pvtr-checklist-evaluation.json")
+          python "$KIT/evaluate/parity.py" "$OUT/gemara-checklist-evaluation.json" "$OUT/pvtr-checklist-evaluation.json" \
+            --report "$OUT/pvtr-parity.json" | tee "$RUNNER_TEMP/parity.txt"
+          echo "Privateer plugin: $(tail -n 1 "$RUNNER_TEMP/parity.txt")" >> "$GITHUB_STEP_SUMMARY"
       - name: Export and validate CycloneDX attestations
         run: |
           python -m pip install -r "$KIT/requirements.txt"
@@ -102,6 +122,10 @@ jobs:
             ${{ inputs.working-directory }}/${{ steps.evaluate.outputs.output }}/selfcert.cdxa.json
             ${{ inputs.working-directory }}/${{ steps.evaluate.outputs.output }}/gemara-policy.json
             ${{ inputs.working-directory }}/${{ steps.evaluate.outputs.output }}/gemara-enforcement.json
+            ${{ inputs.working-directory }}/${{ steps.evaluate.outputs.output }}/gemara-reviews-*.json
+            ${{ inputs.working-directory }}/${{ steps.evaluate.outputs.output }}/project-checks.json
+            ${{ inputs.working-directory }}/${{ steps.evaluate.outputs.output }}/pvtr-checklist-evaluation.json
+            ${{ inputs.working-directory }}/${{ steps.evaluate.outputs.output }}/pvtr-parity.json
           if-no-files-found: warn
 
   attest:
