@@ -4,7 +4,7 @@ The kit writes Gemara v1.6.0 documents wherever the schemas can express
 what the evaluation needs. Where they cannot, it uses a local file or a
 convention, kept separate so that it can be removed once Gemara covers
 the need. Each gap is described in the
-[feedback drafts](https://github.com/TakashiNinjouji/selfassess-lab/blob/main/GEMARA-FEEDBACK.md),
+[feedback drafts](https://github.com/self-assessment-automation/lab/blob/main/GEMARA-FEEDBACK.md),
 which have not been posted yet.
 
 | Local supplement or convention | What Gemara v1.6.0 cannot state | Feedback | Remove when |

@@ -200,7 +200,7 @@ recorded in [docs/CHECKLIST-CROSSWALK.md](docs/CHECKLIST-CROSSWALK.md), and
 the rule for the two periodic review questions in
 [docs/REVIEW-DATES.md](docs/REVIEW-DATES.md). The research records of the
 experiment behind the kit are in
-[selfassess-lab](https://github.com/TakashiNinjouji/selfassess-lab).
+[self-assessment-automation/lab](https://github.com/self-assessment-automation/lab).
 
 ## Templates
 
