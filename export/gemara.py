@@ -263,7 +263,8 @@ def build_review_logs(config, rows, reviews, version='local'):
             item = review['id']
             start = review_start(review['reviewedAt'], config)
             result = 'Passed' if review['answer'] == 'yes' else 'Failed'
-            message = str(review.get('rationale') or '').strip() or 'No rationale recorded'
+            # The rationale as recorded; an empty one stays empty so that evaluators can reject it.
+            message = str(review.get('rationale') or '').strip()
             assessment = {
                 'requirement': {'reference-id': selfcert.CATALOG_ID, 'entry-id': item + '-01'},
                 'plan': {'reference-id': policy, 'entry-id': 'AP-' + item},
