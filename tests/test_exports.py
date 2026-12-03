@@ -108,5 +108,27 @@ class Parity(Project):
         self.assertEqual(len(differences), 1)
 
 
+class TraceableLog(Project):
+    def test_entries_name_the_plan_the_rules_and_the_review(self):
+        item = review_policy(self.root)
+        selfcert.run(self.config, TODAY, root=self.root)
+        log = json.loads((self.root / 'output' / 'gemara-checklist-evaluation.json').read_text())
+        entries = {e['control']['entry-id']: e['assessment-logs'][0] for e in log['evaluations']}
+        reviewed = entries[item]
+        self.assertEqual(reviewed['plan'], {'reference-id': 'DEMO-POLICY', 'entry-id': 'AP-' + item})
+        self.assertEqual(reviewed['steps'][:2], ['maintainer-answer', 'reviewer-authorized'])
+        [review] = reviewed['evidence']
+        self.assertEqual(review['source'], {'reference-id': 'DEMO-REVIEWS-MAINTAINER', 'entry-id': item})
+        refs = {r['id'] for r in log['metadata']['mapping-references']}
+        self.assertIn('DEMO-REVIEWS-MAINTAINER', refs)
+        pending = next(a for i, a in entries.items() if i != item)
+        self.assertEqual((pending['steps'], 'evidence' in pending), (['maintainer-answer'], False))
+
+    def test_a_failed_check_stops_the_rules(self):
+        x = {'id': 'OC-5230-02', 'answer': 'yes', 'technicalChecks': ['build'], 'result': 'Failed',
+             'candidateEvidence': []}
+        self.assertEqual(selfcert.assessment_steps(x), ['maintainer-answer', 'technical-checks'])
+
+
 if __name__ == '__main__':
     unittest.main()

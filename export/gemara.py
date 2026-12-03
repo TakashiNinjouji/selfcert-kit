@@ -24,6 +24,7 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(KIT / 'evaluate'))
 import catalog  # noqa: E402
+import checklogs  # noqa: E402
 import selfcert  # noqa: E402
 
 GEMARA_VERSION = catalog.GEMARA_VERSION
@@ -42,7 +43,7 @@ STEPS = {RELEASE_GATE: 'kit/evaluate/selfcert.py:decision#releaseStatus',
 
 
 def policy_id(config):
-    return config.get('target', {}).get('id', 'project').upper() + '-POLICY'
+    return checklogs.policy_id(config)
 
 
 def maintainers(config):
@@ -284,7 +285,7 @@ def build_review_logs(config, rows, reviews, version='local'):
                                 'assessment-logs': [assessment]})
         logs[login] = {
             'metadata': {
-                'id': f"{target.get('id', 'project').upper()}-REVIEWS-{login.upper()}",
+                'id': checklogs.review_log_id(config, login),
                 'type': 'EvaluationLog', 'gemara-version': GEMARA_VERSION,
                 'description': ('Maintainer reviews of the checklist questions, derived from '
                                 + config['reviews'] + '; the records stay the source'),
