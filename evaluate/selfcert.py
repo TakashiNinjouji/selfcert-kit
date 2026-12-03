@@ -14,11 +14,14 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import catalog  # noqa: E402
 from review_dates import QUESTIONS, check_dates  # noqa: E402
 
 KIT = Path(__file__).resolve().parents[1]
-GUIDANCE = KIT / 'guidance' / 'openchain-checklists.json'
-CATALOG_ID = 'OPENCHAIN-SELFCERT'
+CATALOG_ID = catalog.CATALOG_ID
+# Gemara result values, from the most to the least severe. Needs Review means
+# a maintainer has to act; Unknown means technical evidence is missing.
+SEVERITY = ('Failed', 'Unknown', 'Needs Review', 'Passed')
 EXPECTED = {f'OC-{s}-{i:02}' for s, n in [('5230', 34), ('18974', 35)] for i in range(1, n + 1)}
 COMPLETENESS = {'5230': 'OC-5230-33', '18974': 'OC-18974-34'}
 ROW_FIELDS = ('id', 'standard', 'checklistOrdinal', 'summary', 'instruction',
@@ -49,8 +52,23 @@ def today(config, at=None):
     return at.astimezone(ZoneInfo(config.get('timezone', 'UTC'))).date()
 
 
+def worst(results):
+    """The most severe of the given Gemara results, Passed for none."""
+    present = set(results)
+    return next((s for s in SEVERITY if s in present), 'Passed')
+
+
+def load_guidance():
+    """The 69 questions from the Gemara Guidance Catalog with the pinned sources."""
+    return catalog.read_guidance()
+
+
 def merge_rows(guidance, mapping):
-    """Combine the generic checklist index with a project's evidence mapping."""
+    """Combine the checklist items with a project's evidence mapping.
+
+    guidance is {'items': [...], 'defaultMethod': ...}; load_rows passes the
+    items read from the Gemara Control Catalog.
+    """
     items = {x['id']: x for x in guidance['items']}
     project = {x['id']: x for x in mapping}
     if (len(items) != len(guidance['items']) or len(project) != len(mapping)
@@ -77,7 +95,8 @@ def merge_rows(guidance, mapping):
 
 
 def load_rows(config, root='.'):
-    guidance = json.loads(GUIDANCE.read_text())
+    """Rows for evaluation: the Gemara Control Catalog's controls merged with the project mapping."""
+    guidance = {'items': catalog.read_checklist(), 'defaultMethod': catalog.read_guidance()['defaultMethod']}
     return merge_rows(guidance, read_json(root, config['mapping']))
 
 
@@ -148,6 +167,7 @@ def evaluate(rows, reviews, technical, today, config, *, root='.', reader=None,
                 issues.append('Technical check not successful: ' + name)
         hook_issues, hook_fields = item_hooks[row['id']](row, review) if row['id'] in item_hooks else ([], {})
         if answer == 'yes':
+            # Item hooks check technical evidence, so their issues make the result Unknown.
             issues.extend(hook_issues)
             if date_check is not None and date_check['status'] != 'PASS':
                 issues.append('Completed conformance review date check: ' + date_check['status'])
@@ -181,8 +201,11 @@ def evaluate(rows, reviews, technical, today, config, *, root='.', reader=None,
                 if name in required:
                     issues.extend(hook())
             issues.extend(record_issues(row, records, conformance, reader, required))
-        status = ('Failed' if answer == 'no' or any(checks.get(n) not in (None, 0, 127) for n in row['technicalChecks'])
-                  else 'Passed' if answer == 'yes' and not issues else 'Unknown')
+        failed = answer == 'no' or any(checks.get(n) not in (None, 0, 127) for n in row['technicalChecks'])
+        missing = (any(checks.get(n) in (None, 127) for n in row['technicalChecks'])
+                   or (answer == 'yes' and bool(hook_issues)))
+        status = ('Failed' if failed else 'Passed' if answer == 'yes' and not issues
+                  else 'Unknown' if missing else 'Needs Review')
         result = {**row, 'answer': answer, 'result': status, 'issues': issues, 'review': review}
         if date_check is not None:
             result['completedReviewDates'] = date_check
@@ -192,7 +215,7 @@ def evaluate(rows, reviews, technical, today, config, *, root='.', reader=None,
         complete = next(x for x in results if x['id'] == item_id)
         if complete['result'] == 'Passed' and any(
                 x['result'] != 'Passed' for x in results if x['standard'] == standard and x is not complete):
-            complete['result'] = 'Unknown'
+            complete['result'] = 'Needs Review'
             complete['issues'].append('Other checklist items not satisfied')
     return results
 
@@ -233,7 +256,7 @@ def gating_checks(config):
 
 def readiness(results, technical, as_of, gating=None):
     counts = {s: {k: sum(x['standard'] == s and x['result'] == k for x in results)
-                  for k in ('Passed', 'Failed', 'Unknown')} for s in ('5230', '18974')}
+                  for k in SEVERITY} for s in ('5230', '18974')}
     gating = set(gating) if gating is not None else {t['id'] for t in technical}
     technical_ok = all(t['exit'] == 0 for t in technical if t['id'] in gating)
     return {
@@ -262,8 +285,7 @@ def evaluation_log(results, config, stamp):
                 'start': stamp, 'end': stamp,
             }],
         })
-    overall = ('Failed' if any(x['result'] == 'Failed' for x in results)
-               else 'Unknown' if any(x['result'] == 'Unknown' for x in results) else 'Passed')
+    overall = worst(x['result'] for x in results)
     return {
         'metadata': {
             'id': CATALOG_ID + '-EVAL', 'type': 'EvaluationLog', 'gemara-version': '1.6.0',
@@ -275,6 +297,32 @@ def evaluation_log(results, config, stamp):
         'result': overall,
         'evaluations': evaluations,
     }
+
+
+def log_results(log):
+    """{item id: result} from a Gemara Evaluation Log of the checklist catalog."""
+    if log.get('metadata', {}).get('type') != 'EvaluationLog':
+        raise ValueError('Not a Gemara Evaluation Log')
+    results = {}
+    for e in log.get('evaluations', []):
+        control = e.get('control', {})
+        if control.get('reference-id') != CATALOG_ID or control.get('entry-id') in results:
+            raise ValueError('Evaluation Log names another catalog or repeats an item')
+        results[control['entry-id']] = e.get('result')
+    return results
+
+
+def technical_passed(technical, config):
+    """True when every gating technical check exited 0."""
+    exits = {t['id']: t['exit'] for t in technical}
+    return all(exits.get(name) == 0 for name in gating_checks(config))
+
+
+def decide(log, technical_ok, parameters, extra_blockers=()):
+    """Fail-closed decision from the checklist Evaluation Log (L5) and the technical result."""
+    results = log_results(log)
+    return decision({'checklist': [{'id': k, 'result': v} for k, v in results.items()],
+                     'technicalResult': 'Passed' if technical_ok else 'Failed'}, parameters, extra_blockers)
 
 
 def decision(report, parameters, extra_blockers=()):
@@ -321,7 +369,7 @@ def main(argv=None):
     ev = sub.add_parser('evaluate', help='Write readiness.json and the Gemara Evaluation Log')
     ev.add_argument('--config', default='selfcert.json')
     ev.add_argument('--as-of', type=dt.date.fromisoformat, help='Evaluate evidence on this date (YYYY-MM-DD)')
-    de = sub.add_parser('decide', help='Print the fail-closed decision for readiness.json')
+    de = sub.add_parser('decide', help='Print the fail-closed decision from the Gemara Evaluation Log')
     de.add_argument('--config', default='selfcert.json')
     args = parser.parse_args(argv)
     config = load_config(args.config)
@@ -330,8 +378,10 @@ def main(argv=None):
         print(json.dumps(report['coverage']), report['readiness'])
     else:
         out = Path(config.get('output', 'output'))
-        report = json.loads((out / 'readiness.json').read_text())
-        print(json.dumps(decision(report, read_json('.', config['policyParameters'])), indent=2))
+        log = json.loads((out / 'gemara-checklist-evaluation.json').read_text())
+        technical = read_json('.', config['technicalResults'])
+        print(json.dumps(decide(log, technical_passed(technical, config),
+                                read_json('.', config['policyParameters'])), indent=2))
 
 
 if __name__ == '__main__':

@@ -55,7 +55,7 @@ to the item or check by name.
 | --- | --- |
 | `selfcert:as-of`, `selfcert:commit` | Evaluation date and commit |
 | `selfcert:status`, `selfcert:readiness`, `selfcert:technical-result` | Values from `readiness.json` |
-| `selfcert:item:<id>:result` | `Passed`, `Failed` or `Unknown` |
+| `selfcert:item:<id>:result` | `Passed`, `Failed`, `Needs Review` or `Unknown` |
 | `selfcert:item:<id>:answer` | `yes`, `no` or `pending` |
 | `selfcert:item:<id>:method` | `manual` or `hybrid` |
 | `selfcert:item:<id>:reviewer`, `selfcert:item:<id>:reviewedAt` | Recorded review, when present |

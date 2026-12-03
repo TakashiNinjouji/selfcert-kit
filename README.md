@@ -20,7 +20,7 @@ runs the same evaluation in CI.
    python selfcert-example/kit/init.py --target . --project my-project --maintainer my-github-login
    ```
 
-2. Evaluate. Every item starts as `Unknown`.
+2. Evaluate. Every item starts as `Needs Review`.
 
    ```bash
    python selfcert-example/kit/evaluate/selfcert.py evaluate
@@ -47,7 +47,7 @@ runs the same evaluation in CI.
 
    The item becomes `Passed` when every file listed for it in
    `compliance/checklist.json` is reviewed with a matching digest. Editing
-   a reviewed file returns the item to `Unknown`.
+   a reviewed file returns the item to `Needs Review`.
 
 To see what an item needs and record a review with computed digests:
 
@@ -142,8 +142,9 @@ Besides the Control Catalog (L2) and the Evaluation Log (L5), the kit
 writes three Gemara v1.6.0 documents whose schemas are still experimental:
 
 - `guidance/openchain-guidance-catalog.json`, a Guidance Catalog (L1) with
-  one guideline per checklist question. `evaluate/catalog.py` generates it
-  with the Control Catalog, which links each control to its guideline.
+  one guideline per checklist question. It is the source of the checklist.
+  `evaluate/catalog.py` generates the Control Catalog from it, and the
+  evaluator reads the Control Catalog.
 - `output/gemara-policy.json`, a Policy (L3) with the scope, the imported
   guidance and controls, one assessment plan per item, the review and
   technical-check methods and the release and declaration gates. A
@@ -157,8 +158,10 @@ python selfcert-example/kit/export/gemara.py policy
 python selfcert-example/kit/export/gemara.py enforcement   # after evaluate and decide
 ```
 
-The evaluation and the decision do not read these documents. A schema
-change can break the exports without changing any result.
+The evaluation does not read the Policy or the Enforcement Log, and
+`selfcert.py decide` reads the Evaluation Log rather than `readiness.json`.
+Because the checklist comes from the Guidance Catalog, a change to that
+experimental schema can affect the evaluation.
 
 ## Templates
 
@@ -176,12 +179,12 @@ is under CC0-1.0 too. The rest of the kit is licensed under Apache-2.0.
 
 | Path | Gemara layer | Purpose |
 | --- | --- | --- |
-| `guidance/openchain-checklists.json` | L1, local format | Paraphrased index of the 69 checklist questions with the pinned CC0-1.0 source |
-| `guidance/openchain-guidance-catalog.json` | L1, Gemara Guidance Catalog (experimental) | The same 69 questions as guidelines, generated from the index |
-| `controls/openchain-checklist-controls.json` | L2, Gemara Control Catalog | One control per question, linked to its guideline, generated from the index |
+| `guidance/openchain-guidance-catalog.json` | L1, Gemara Guidance Catalog (experimental) | The 69 paraphrased checklist questions as guidelines; the source of the checklist |
+| `guidance/sources.json` | L1, local format | The pinned official checklists, with commit and SHA-256 |
+| `controls/openchain-checklist-controls.json` | L2, Gemara Control Catalog | One control per question, linked to its guideline, generated from the Guidance Catalog and read by the evaluator |
 | `evaluate/selfcert.py` | L5 and L6 | Evaluation, Gemara Evaluation Log and fail-closed decision |
 | `evaluate/review_dates.py` | L5 | Calendar checks for the two periodic review questions |
-| `evaluate/catalog.py` | L1 and L2 | Regenerates or checks both catalogs |
+| `evaluate/catalog.py` | L1 and L2 | Reads the Guidance Catalog, checks its sources, and regenerates or checks the Control Catalog |
 | `export/cdxa.py` | | CycloneDX 1.7 attestation export and pinned schema validation |
 | `export/gemara.py` | L3 and L6, Gemara Policy and Enforcement Log (experimental) | Reference exports of the project's policy and gates |
 | `templates/` | L3 and L4, local format | Policy, procedures, evidence mapping and empty records for a new project |
@@ -218,8 +221,12 @@ python kit/evaluate/selfcert.py decide --config selfcert.json
 An item is `Passed` only when an authorized reviewer answered `yes` with a
 rationale within the age limit, every candidate evidence file was reviewed
 with a matching SHA-256 digest, and its technical checks succeeded. A `no`
-answer or a failed technical check gives `Failed`. Every other case gives
-`Unknown`. Editing reviewed evidence returns the item to `Unknown`.
+answer or a failed technical check gives `Failed`. A missing technical
+result gives `Unknown`. Every other case, for example a pending, stale or
+outdated review, gives `Needs Review`, which asks the maintainer to act.
+These are Gemara result values, ordered `Failed`, `Unknown`,
+`Needs Review`, `Passed` from the most severe. Editing reviewed evidence
+returns the item to `Needs Review`.
 
 See the root [selfcert.json](../selfcert.json) for the sample project's
 configuration.

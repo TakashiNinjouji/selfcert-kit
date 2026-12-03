@@ -91,7 +91,7 @@ def project(config, out, technical, commit=None):
     commit = commit or recorded
     if not re.fullmatch(r'[0-9a-f]{40}', str(commit)) or recorded not in (commit, 'local'):
         raise ValueError('A 40-character commit matching the Evaluation Log is required')
-    guidance = json.loads(selfcert.GUIDANCE.read_text())
+    guidance = selfcert.load_guidance()
     source = guidance['source']
     files = {f['standard']: f for f in source['files']}
     tech = checks(config, technical)

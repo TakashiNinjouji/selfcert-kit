@@ -6,9 +6,10 @@
 
 The Policy and Enforcement Log schemas are experimental in Gemara v1.6.0.
 Both documents are reference exports generated from the kit configuration,
-the evidence mapping, output/readiness.json and output/decision.json. The
+the evidence mapping, the Evaluation Log and output/decision.json. The
 evaluation and the decision do not read them. The Guidance Catalog (L1) is
-generated with the Control Catalog by kit/evaluate/catalog.py.
+the source of the checklist, and kit/evaluate/catalog.py generates the
+Control Catalog from it.
 """
 import argparse
 import datetime as dt
@@ -163,10 +164,10 @@ def finding(item, policy):
             'log': {'reference-id': EVALUATION_LOG_ID, 'entry-id': item['id']}}
 
 
-def build_enforcement(config, readiness, decision, log):
-    """One action per gate, justified by the evaluation entries that are not Passed."""
+def build_enforcement(config, decision, log):
+    """One action per gate, justified by the Evaluation Log entries that are not Passed."""
     policy = policy_id(config)
-    items = readiness.get('checklist', [])
+    items = [{'id': k, 'result': v} for k, v in selfcert.log_results(log).items()]
     stamp = next((a['end'] for e in log.get('evaluations', []) for a in e.get('assessment-logs', [])), None)
     stamp = stamp or dt.datetime.now(dt.timezone.utc).isoformat()
     open_items = [x for x in items if x['result'] != 'Passed']
@@ -216,7 +217,7 @@ def build_enforcement(config, readiness, decision, log):
 
 
 def generic_instructions():
-    return {x['id']: x['instruction'] for x in json.loads(selfcert.GUIDANCE.read_text())['items']}
+    return {x['id']: x['instruction'] for x in selfcert.load_guidance()['items']}
 
 
 def main(argv=None):
@@ -235,8 +236,7 @@ def main(argv=None):
         path = out / 'gemara-policy.json'
     else:
         read = lambda name: json.loads((out / name).read_text())
-        doc = build_enforcement(config, read('readiness.json'), read('decision.json'),
-                                read('gemara-checklist-evaluation.json'))
+        doc = build_enforcement(config, read('decision.json'), read('gemara-checklist-evaluation.json'))
         path = out / 'gemara-enforcement.json'
     path.write_text(json.dumps(doc, indent=2) + '\n')
     print('wrote', path.relative_to(root).as_posix())
