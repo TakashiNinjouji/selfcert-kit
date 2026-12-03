@@ -187,6 +187,10 @@ The Python evaluation does not read the Policy or the Enforcement Log, and
 Because the checklist comes from the Guidance Catalog, a change to that
 experimental schema can affect the evaluation.
 
+What Gemara v1.6.0 cannot express is kept in local supplements, each
+listed with the condition for removing it in
+[GEMARA-SUPPLEMENTS.md](GEMARA-SUPPLEMENTS.md).
+
 ## Templates
 
 `init` creates `selfcert.json`, `POLICY.md`, `compliance/PROCEDURES.md`,
