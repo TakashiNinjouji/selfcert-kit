@@ -5,7 +5,8 @@
 
 The first log is the reference, written by this kit's Python evaluator.
 The second is written by another evaluator, such as the selfcert-pvtr
-Privateer plugin. Exit 0 when both report the same result for all 69 items.
+Privateer plugin. Exit 0 when both report the same result for all 69 items
+and ran the same rules for each.
 """
 import argparse
 import json
@@ -60,7 +61,7 @@ def main(argv=None):
         print(f"{d['id']} steps: reference {d['reference']}, other {d['other']}")
     print(f"{report['matching']} of {report['items']} items match", json.dumps(counts, sort_keys=True),
           f"; rules differ for {len(steps)} items")
-    return 0 if not differences else 1
+    return 0 if not differences and not steps else 1
 
 
 if __name__ == '__main__':
