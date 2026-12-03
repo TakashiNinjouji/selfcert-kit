@@ -270,27 +270,98 @@ def readiness(results, technical, as_of, gating=None):
     }
 
 
-def evaluation_log(results, config, stamp):
-    """Build a Gemara v1.6.0 Evaluation Log for the checklist catalog."""
+def assessment_steps(x, checks=None):
+    """Names of the rules that applied to an item, in the order the selfcert-pvtr plugin runs them.
+
+    The rules stop at a failed answer or a failed technical check.
+    """
+    checks = checks or {}
+    steps = ['maintainer-answer']
+    if x['answer'] == 'no':
+        return steps
+    if x['technicalChecks']:
+        steps.append('technical-checks')
+        if x['result'] == 'Failed':
+            return steps
+    if x['answer'] != 'yes':
+        return steps
+    hooked = x['id'] in checks.get('items', {}) or any(
+        p in required_evidence(x, checks.get('conditions')) for p in checks.get('evidence', {}))
+    if hooked:
+        steps.append('project-checks')
+    steps += ['reviewer-authorized', 'review-fresh', 'evidence-reviewed', 'records-complete']
+    if x['id'] in QUESTIONS:
+        steps.append('conformance-review-date')
+    if x['id'] in COMPLETENESS.values():
+        steps.append('standard-complete')
+    return steps
+
+
+def assessment_evidence(x, config, stamp, checks=None):
+    """Gemara evidence entries that point to the records an item's result rests on."""
+    import checklogs
+    checks = checks or {}
+    evidence = []
+    review = x.get('review') or {}
+    if x['answer'] in ('yes', 'no') and review.get('reviewer'):
+        evidence.append({'id': x['id'] + '-review', 'type': 'EvaluationLog', 'collected-at': stamp,
+                         'description': 'Maintainer review',
+                         'source': {'reference-id': checklogs.review_log_id(config, review['reviewer']),
+                                    'entry-id': x['id']}})
+    for check in x['technicalChecks']:
+        evidence.append({'id': f"{x['id']}-check-{check}", 'type': 'EvaluationLog', 'collected-at': stamp,
+                         'description': 'Technical check ' + check,
+                         'source': {'reference-id': checklogs.TECHNICAL_ID + '-EVAL',
+                                    'entry-id': checklogs.control_id(check)}})
+    if 'project-checks' in assessment_steps(x, checks):
+        evidence.append({'id': x['id'] + '-project-checks', 'type': 'EvaluationLog', 'collected-at': stamp,
+                         'description': 'Project-specific checks',
+                         'source': {'reference-id': CATALOG_ID + '-PROJECT-CHECKS', 'entry-id': x['id']}})
+    return evidence
+
+
+def evaluation_log(results, config, stamp, checks=None):
+    """Build a Gemara v1.6.0 Evaluation Log for the checklist catalog.
+
+    Each entry names the policy's assessment plan, the rules that applied and
+    the records its result rests on: the review log entry, the technical
+    check results and the project-specific checks.
+    """
+    import checklogs
     target = config.get('target', {})
-    evaluations = []
+    policy = checklogs.policy_id(config)
+    evaluations, references = [], {}
     for x in results:
         msg = '; '.join(x['issues']) or ('Maintainer review pending' if x['answer'] == 'pending' else 'Recorded answer: ' + x['answer'])
         ref = lambda entry: {'reference-id': CATALOG_ID, 'entry-id': entry}
+        steps = assessment_steps(x, checks)
+        assessment = {
+            'requirement': ref(x['id'] + '-01'), 'plan': {'reference-id': policy, 'entry-id': 'AP-' + x['id']},
+            'description': x['instruction'], 'result': x['result'],
+            'message': msg, 'applicability': ['project'], 'steps': steps, 'steps-executed': len(steps),
+            'start': stamp, 'end': stamp,
+        }
+        evidence = assessment_evidence(x, config, stamp, checks)
+        if evidence:
+            assessment['evidence'] = evidence
+            for e in evidence:
+                references[e['source']['reference-id']] = e['description']
         evaluations.append({
             'name': x['summary'], 'result': x['result'], 'message': msg, 'control': ref(x['id']),
-            'assessment-logs': [{
-                'requirement': ref(x['id'] + '-01'), 'description': x['instruction'], 'result': x['result'],
-                'message': msg, 'applicability': ['project'], 'steps': [msg], 'steps-executed': 1,
-                'start': stamp, 'end': stamp,
-            }],
+            'assessment-logs': [assessment],
         })
     overall = worst(x['result'] for x in results)
+    mapping = [{'id': CATALOG_ID, 'title': 'OpenChain self-certification checklist controls', 'version': '1.6.0'},
+               {'id': policy, 'title': 'Self-certification policy', 'version': '1.6.0',
+                'description': 'Gemara Policy in gemara-policy.json'}]
+    for ref_id in sorted(references):
+        mapping.append({'id': ref_id, 'title': 'Evaluation Log ' + ref_id, 'version': '1.6.0'})
     return {
         'metadata': {
             'id': CATALOG_ID + '-EVAL', 'type': 'EvaluationLog', 'gemara-version': '1.6.0',
             'description': 'All 69 checklist assessments; see readiness.json for review evidence',
             'author': {'id': 'ci', 'name': 'selfcert CI', 'type': 'Software'},
+            'mapping-references': mapping,
         },
         'target': {'id': target.get('id', 'project'), 'name': target.get('name', 'project'),
                    'type': 'Software', 'version': os.getenv('GITHUB_SHA', 'local')},
@@ -358,10 +429,10 @@ def run(config, as_of=None, *, root='.', item_hooks=None, evidence_hooks=None, r
                        item_hooks=item_hooks, evidence_hooks=evidence_hooks, conditions=conditions)
     report = readiness(results, technical, as_of, gating_checks(config))
     (out / 'readiness.json').write_text(json.dumps(report, indent=2) + '\n')
-    log = evaluation_log(results, config, now.isoformat())
-    (out / 'gemara-checklist-evaluation.json').write_text(json.dumps(log, indent=2) + '\n')
     import checklogs
     checks = project_checks(rows, reviews, item_hooks, evidence_hooks, conditions)
+    log = evaluation_log(results, config, now.isoformat(), checks)
+    (out / 'gemara-checklist-evaluation.json').write_text(json.dumps(log, indent=2) + '\n')
     stamp = now.isoformat()
     documents = {
         'gemara-technical-checks.json': checklogs.technical_catalog(config),

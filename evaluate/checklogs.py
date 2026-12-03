@@ -21,6 +21,16 @@ MISSING = 127
 CI = {'id': 'selfcert-ci', 'name': 'selfcert CI', 'type': 'Software'}
 
 
+def policy_id(config):
+    """Identifier of the project's Gemara Policy written by export/gemara.py."""
+    return config.get('target', {}).get('id', 'project').upper() + '-POLICY'
+
+
+def review_log_id(config, login):
+    """Identifier of a reviewer's Evaluation Log written by export/gemara.py."""
+    return f"{config.get('target', {}).get('id', 'project').upper()}-REVIEWS-{login.upper()}"
+
+
 def control_id(check):
     return 'CHECK-' + check.upper()
 

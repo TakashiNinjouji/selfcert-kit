@@ -16,6 +16,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import selfcert  # noqa: E402
 
 
+def log_steps(log):
+    """{item id: steps of its assessment} from a checklist Evaluation Log."""
+    return {e['control']['entry-id']: list(e['assessment-logs'][0].get('steps', []))
+            for e in log.get('evaluations', []) if e.get('assessment-logs')}
+
+
+def step_differences(reference, other):
+    """Items whose assessments ran different rules in the two logs."""
+    a, b = log_steps(reference), log_steps(other)
+    return [{'id': i, 'reference': a.get(i), 'other': b.get(i)} for i in sorted(a) if a.get(i) != b.get(i)]
+
+
 def compare(reference, other):
     """Return (counts, differences) for two Evaluation Logs."""
     a, b = selfcert.log_results(reference), selfcert.log_results(other)
@@ -36,13 +48,18 @@ def main(argv=None):
     args = parser.parse_args(argv)
     read = lambda p: json.loads(Path(p).read_text())
     counts, differences = compare(read(args.reference), read(args.other))
+    steps = step_differences(read(args.reference), read(args.other))
     report = {'reference': args.reference, 'other': args.other, 'items': len(selfcert.EXPECTED),
-              'matching': sum(counts.values()), 'matchingResults': counts, 'differences': differences}
+              'matching': sum(counts.values()), 'matchingResults': counts, 'differences': differences,
+              'stepDifferences': steps}
     if args.report:
         Path(args.report).write_text(json.dumps(report, indent=2) + '\n')
     for d in differences:
         print(f"{d['id']}: reference {d['reference']}, other {d['other']}")
-    print(f"{report['matching']} of {report['items']} items match", json.dumps(counts, sort_keys=True))
+    for d in steps[:5]:
+        print(f"{d['id']} steps: reference {d['reference']}, other {d['other']}")
+    print(f"{report['matching']} of {report['items']} items match", json.dumps(counts, sort_keys=True),
+          f"; rules differ for {len(steps)} items")
     return 0 if not differences else 1
 
 
