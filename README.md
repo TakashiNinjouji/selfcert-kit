@@ -1,5 +1,12 @@
 # selfcert kit
 
+> **Moved.** Development continues in
+> [self-assessment-automation/kit](https://github.com/self-assessment-automation/kit).
+> This repository is kept for the history of the experiment: its commits,
+> pull requests and CI runs, which earlier records link to. It will be
+> archived read-only after 2026-12-08. Please open issues and pull requests
+> in the new repository.
+
 A small, language-independent kit for continuous self-assessment against
 the OpenChain ISO/IEC 5230 and ISO/IEC 18974 self-certification
 checklists. It turns maintainer reviews and technical check results into
