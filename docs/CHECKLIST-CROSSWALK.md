@@ -5,7 +5,7 @@ commit in [SOURCES](../compliance/SOURCES.md) on 2026-12-02 JST. Both say
 **Generation 2, Version 1, 2025-08-18**. The sections and question numbers below
 are checklist locators. Numbers count checkbox prompts from the start of each
 document. They correspond to the `checklistOrdinal` in the
-[kit checklist index](../kit/guidance/openchain-checklists.json).
+[kit Guidance Catalog](../kit/guidance/openchain-guidance-catalog.json).
 
 - ISO/IEC 5230:2020, SHA-256 `01b6d746897974b2f4c90f0d4a1d0b607d92696df2aedb58ef55b97c09970152`. [Pinned OpenChain checklist](https://github.com/OpenChain-Project/Reference-Material/blob/53c2d2122f3cede7668917e65ff194db77c26a0c/OpenChain-Standards-Self-Certification/Checklist/ISO-IEC-5230/en/iso-5230-2020-Self-Certification-Checklist.md)
 - ISO/IEC 18974:2023, SHA-256 `b73eb08b59791ff01c26983b07034a95e4327192aced8bf0221d2069b34f4c0c`. [Pinned OpenChain checklist](https://github.com/OpenChain-Project/Reference-Material/blob/53c2d2122f3cede7668917e65ff194db77c26a0c/OpenChain-Standards-Self-Certification/Checklist/ISO-IEC-18974/en/iso-18974-2023-Self-Certification-Checklist.md)
