@@ -288,6 +288,18 @@ use the private reporting process for vulnerabilities.
 [Issues](https://github.com/TakashiNinjouji/selfcert-kit/issues) ·
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
+## Development
+
+```bash
+python -m unittest discover -s tests
+python evaluate/catalog.py --check
+```
+
+CI also runs REUSE lint, evaluates the minimal example with the reusable
+workflow and compares the results with the selfcert-pvtr plugin.
+[selfcert-example](https://github.com/TakashiNinjouji/selfcert-example)
+runs further end-to-end tests with a real project.
+
 ## Maintenance
 
 Maintained by one person, [@TakashiNinjouji](https://github.com/TakashiNinjouji).
