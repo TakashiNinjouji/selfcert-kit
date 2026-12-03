@@ -1,7 +1,7 @@
 # M4 OpenChain checklist correspondence
 
 The English OpenChain self-certification checklists were retrieved from the
-commit in [SOURCES](../compliance/SOURCES.md) on 2026-12-02 JST. Both say
+commit in [SOURCES](https://github.com/TakashiNinjouji/selfcert-example/blob/main/compliance/SOURCES.md) on 2026-12-02 JST. Both say
 **Generation 2, Version 1, 2025-08-18**. The sections and question numbers below
 are checklist locators. Numbers count checkbox prompts from the start of each
 document. They correspond to the `checklistOrdinal` in the
@@ -85,7 +85,7 @@ conditions still need maintainer scope decisions.
 | 4.1.4, Q14 | `OC-18974-14` | Match | Metrics definitions with data and cadence | Validate formulas and time series inputs | Decide whether metrics measure performance |
 | 4.1.4, Q15 | `OC-18974-15` | Gap: record each review, update or audit and its resulting action | Dated event register and improvement evidence | Check event coverage and action references | Judge whether changes demonstrate improvement |
 | 4.1.5, Q16 | `OC-18974-16` | Scope: local source and CI wording may omit supplied binary threats | Threat identification method and versioned threat model | Compare releases, assets and threat references | Review structural and technical threat coverage |
-| 4.1.5, Q17 | `OC-18974-17` | Match | Detection method, advisory snapshots and scan records | Match scans, advisory snapshot and versions to scope. [Development evidence check](M4-VULNERABILITY-DETECTION.md) | Assess coverage and known blind spots |
+| 4.1.5, Q17 | `OC-18974-17` | Match | Detection method, advisory snapshots and scan records | Match scans, advisory snapshot and versions to scope. [Development evidence check](https://github.com/TakashiNinjouji/selfassess-lab/blob/main/milestones/M4-VULNERABILITY-DETECTION.md) | Assess coverage and known blind spots |
 | 4.1.5, Q18 | `OC-18974-18` | Match | Triage and follow-up method with case evidence | Check status transitions and dates | Evaluate severity, actions and escalation |
 | 4.1.5, Q19 | `OC-18974-19` | Scope: notification to a customer base when warranted | Notification criteria, audience and case records | Check trigger and dispatch timestamps when applicable | Decide when notice is warranted and who receives it |
 | 4.1.5, Q20 | `OC-18974-20` | Scope: define universe of supplied versions after release | Monitoring method, release list and recurring advisory runs | Match scheduled scans to inventory and dates | Confirm supported scope and treatment of older releases |

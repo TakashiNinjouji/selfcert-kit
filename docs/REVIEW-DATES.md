@@ -3,7 +3,7 @@
 The date checks cover ISO/IEC 5230:2020 section 6 question 34 and ISO/IEC
 18974:2023 section 4.4.2 question 35 in the pinned OpenChain Generation 2
 Version 1 checklists (2025-08-18). They cover parts of A06, A14 and A19.
-[Official references and local IDs](M4-CHECKLIST-CROSSWALK.md)
+[Official references and local IDs](CHECKLIST-CROSSWALK.md)
 
 | Local ID | Machine check | Evidence and human review |
 | --- | --- | --- |
