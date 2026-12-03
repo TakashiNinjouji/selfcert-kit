@@ -202,6 +202,8 @@ the rule for the two periodic review questions in
 experiment behind the kit are in
 [self-assessment-automation/lab](https://github.com/self-assessment-automation/lab).
 
+How the four repositories and the Gemara documents fit together is shown in [self-assessment-automation/lab](https://github.com/self-assessment-automation/lab#how-the-repositories-fit-together).
+
 ## Templates
 
 `init` creates `selfcert.json`, `POLICY.md`, `compliance/PROCEDURES.md`,
