@@ -177,8 +177,12 @@ python selfcert-kit/evaluate/parity.py output/gemara-checklist-evaluation.json o
 
 The Policy states the review age limit as a parameter of each assessment
 plan, and references the evidence mapping and `selfcert.json` as local
-supplements for what a Policy cannot state. `evaluate` also writes
-`output/project-checks.json` with the outcomes of a project's own hooks.
+supplements for what a Policy cannot state. `evaluate` also writes the
+technical results as `output/gemara-technical-evaluation.json`, an
+Evaluation Log of the Control Catalog `output/gemara-technical-checks.json`
+with one control per configured check, and the outcomes of a project's own
+hooks as `output/gemara-project-checks.json`, an Evaluation Log of the
+checklist catalog with the project conditions as evidence.
 The selfcert-pvtr plugin evaluates from the Policy, the review logs and
 these supplements; `parity.py` compares its log with the kit's.
 
