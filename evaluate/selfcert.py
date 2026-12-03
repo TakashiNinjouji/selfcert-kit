@@ -360,7 +360,22 @@ def run(config, as_of=None, *, root='.', item_hooks=None, evidence_hooks=None, r
     (out / 'readiness.json').write_text(json.dumps(report, indent=2) + '\n')
     log = evaluation_log(results, config, now.isoformat())
     (out / 'gemara-checklist-evaluation.json').write_text(json.dumps(log, indent=2) + '\n')
+    (out / 'project-checks.json').write_text(json.dumps(
+        project_checks(rows, reviews, item_hooks, evidence_hooks, conditions), indent=2) + '\n')
     return report
+
+
+def project_checks(rows, reviews, item_hooks=None, evidence_hooks=None, conditions=None):
+    """Outcomes of the project's own hooks, for evaluators that cannot run Python hooks."""
+    by_id = {x['id']: x for x in reviews}
+    rows_by_id = {r['id']: r for r in rows}
+    return {
+        'description': ('Issues reported by project-specific checks: item issues apply to a yes answer and '
+                        'make the result Unknown; evidence issues apply to a yes answer citing the path'),
+        'conditions': dict(conditions or {}),
+        'items': {k: list(h(rows_by_id[k], by_id[k])[0]) for k, h in sorted((item_hooks or {}).items())},
+        'evidence': {k: list(h()) for k, h in sorted((evidence_hooks or {}).items())},
+    }
 
 
 def main(argv=None):
