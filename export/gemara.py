@@ -3,13 +3,16 @@
 
   python kit/export/gemara.py policy --config selfcert.json       # output/gemara-policy.json
   python kit/export/gemara.py enforcement --config selfcert.json  # output/gemara-enforcement.json
+  python kit/export/gemara.py reviews --config selfcert.json      # output/gemara-reviews-<login>.json
 
 The Policy and Enforcement Log schemas are experimental in Gemara v1.6.0.
-Both documents are reference exports generated from the kit configuration,
-the evidence mapping, the Evaluation Log and output/decision.json. The
-evaluation and the decision do not read them. The Guidance Catalog (L1) is
-the source of the checklist, and kit/evaluate/catalog.py generates the
-Control Catalog from it.
+They are generated from the kit configuration, the evidence mapping, the
+Evaluation Log and output/decision.json. The review logs are Evaluation
+Logs (L5) of the maintainer reviews, one per reviewer, derived from the
+review records without changing them. The Python evaluation does not read
+these documents; the selfcert-pvtr plugin evaluates from the Policy and the
+review logs. The Guidance Catalog (L1) is the source of the checklist, and
+kit/evaluate/catalog.py generates the Control Catalog from it.
 """
 import argparse
 import datetime as dt
@@ -29,6 +32,11 @@ REVIEW_METHOD = 'EV-REVIEW'
 RELEASE_GATE = 'EM-RELEASE-GATE'
 DECLARATION_GATE = 'EM-DECLARATION-GATE'
 EVALUATION_LOG_ID = selfcert.CATALOG_ID + '-EVAL'
+REPOSITORY_ID = 'PROJECT-REPOSITORY'
+EVIDENCE_MAPPING_ID = 'SELFCERT-EVIDENCE-MAPPING'
+CONFIG_ID = 'SELFCERT-CONFIG'
+MAX_AGE_PARAMETER = 'max-review-age-days'
+REVIEW_STEP = 'maintainer-review'
 STEPS = {RELEASE_GATE: 'kit/evaluate/selfcert.py:decision#releaseStatus',
          DECLARATION_GATE: 'kit/evaluate/selfcert.py:decision#declarationStatus'}
 
@@ -101,6 +109,10 @@ def build_policy(config, rows, reviews, generic_instructions, root='.'):
             'frequency': 'Every evaluation',
             'evaluation-methods': [review] + [checks[c] for c in row['technicalChecks'] if c in checks],
             'evidence-requirements': evidence_text(row, config),
+            # Repeated in every plan; Gemara v1.6.0 has no policy-level parameters.
+            'parameters': [{'id': MAX_AGE_PARAMETER, 'label': 'Maximum review age in days',
+                            'description': 'A maintainer review older than this many days does not count',
+                            'accepted-values': [str(config.get('maxReviewAgeDays', 365))]}],
         })
         if row['instruction'] != generic_instructions[row['id']]:
             modifications.append({
@@ -123,6 +135,14 @@ def build_policy(config, rows, reviews, generic_instructions, root='.'):
              'description': 'Gemara Control Catalog in kit/controls/openchain-checklist-controls.json'},
             {'id': 'POLICY-TEXT', 'title': 'Policy text', 'version': policy_version(root) or 'unversioned',
              'url': 'file:POLICY.md'},
+            # Local supplements for what a Gemara v1.6.0 Policy cannot state.
+            {'id': EVIDENCE_MAPPING_ID, 'title': 'Evidence mapping (local supplement)', 'version': GEMARA_VERSION,
+             'description': ('Evidence files, conditional evidence and record fields that each review must '
+                             'cover; evidence-requirements in an assessment plan is prose'),
+             'url': 'file:' + config['mapping']},
+            {'id': CONFIG_ID, 'title': 'Kit configuration (local supplement)', 'version': GEMARA_VERSION,
+             'description': 'Locations of the review records, operational records and technical results',
+             'url': 'file:selfcert.json'},
         ],
     }
     version = policy_version(root)
@@ -216,13 +236,83 @@ def build_enforcement(config, decision, log):
     }
 
 
+def review_start(day, config):
+    from zoneinfo import ZoneInfo
+    zone = ZoneInfo(config.get('timezone', 'UTC'))
+    return dt.datetime.combine(dt.date.fromisoformat(day), dt.time(), zone).isoformat()
+
+
+def build_review_logs(config, rows, reviews, version='local'):
+    """One Gemara Evaluation Log (L5) per reviewer, with an entry for each recorded yes or no.
+
+    Pending answers are not reviews and are left out. Each entry cites the
+    reviewed files with the SHA-256 the maintainer recorded.
+    """
+    policy = policy_id(config)
+    target = config.get('target', {})
+    summaries = {r['id']: r['summary'] for r in rows}
+    by_reviewer = {}
+    for review in reviews:
+        if review.get('answer') not in ('yes', 'no') or not review.get('reviewer') or not review.get('reviewedAt'):
+            continue
+        by_reviewer.setdefault(review['reviewer'], []).append(review)
+    logs = {}
+    for login, entries in sorted(by_reviewer.items()):
+        evaluations = []
+        for review in entries:
+            item = review['id']
+            start = review_start(review['reviewedAt'], config)
+            result = 'Passed' if review['answer'] == 'yes' else 'Failed'
+            # The rationale as recorded; an empty one stays empty so that evaluators can reject it.
+            message = str(review.get('rationale') or '').strip()
+            assessment = {
+                'requirement': {'reference-id': selfcert.CATALOG_ID, 'entry-id': item + '-01'},
+                'plan': {'reference-id': policy, 'entry-id': 'AP-' + item},
+                'description': 'Maintainer review of the evidence for this question',
+                'result': result, 'message': message, 'applicability': ['project'],
+                'steps': [REVIEW_STEP], 'steps-executed': 1, 'start': start, 'end': start,
+            }
+            evidence = [{'id': f'{item}-E{n}', 'type': 'File', 'collected-at': start,
+                         'source': {'reference-id': REPOSITORY_ID, 'coordinate': ref['path'],
+                                    'digest': 'sha256:' + ref['sha256']}}
+                        for n, ref in enumerate(review.get('evidence') or [], 1)
+                        if isinstance(ref, dict) and ref.get('path') and ref.get('sha256')]
+            if evidence:
+                assessment['evidence'] = evidence
+            evaluations.append({'name': summaries.get(item, item), 'result': result, 'message': message,
+                                'control': {'reference-id': selfcert.CATALOG_ID, 'entry-id': item},
+                                'assessment-logs': [assessment]})
+        logs[login] = {
+            'metadata': {
+                'id': f"{target.get('id', 'project').upper()}-REVIEWS-{login.upper()}",
+                'type': 'EvaluationLog', 'gemara-version': GEMARA_VERSION,
+                'description': ('Maintainer reviews of the checklist questions, derived from '
+                                + config['reviews'] + '; the records stay the source'),
+                'author': {'id': login, 'name': login, 'type': 'Human'},
+                'mapping-references': [
+                    {'id': selfcert.CATALOG_ID, 'title': 'OpenChain self-certification checklist controls',
+                     'version': GEMARA_VERSION},
+                    {'id': policy, 'title': 'Self-certification policy', 'version': GEMARA_VERSION,
+                     'description': 'Gemara Policy in gemara-policy.json'},
+                    {'id': REPOSITORY_ID, 'title': 'Project repository', 'version': version,
+                     'description': 'Evidence paths are relative to the repository root'},
+                ],
+            },
+            'target': {'id': target.get('id', 'project'), 'name': target.get('name', 'project'),
+                       'type': 'Software', 'version': version},
+            'result': selfcert.worst(e['result'] for e in evaluations),
+            'evaluations': evaluations,
+        }
+    return logs
+
+
 def generic_instructions():
     return {x['id']: x['instruction'] for x in selfcert.load_guidance()['items']}
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('command', choices=('policy', 'enforcement'))
+    parser.add_argument('command', choices=('policy', 'enforcement', 'reviews'))
     parser.add_argument('--config', default='selfcert.json')
     args = parser.parse_args(argv)
     config = selfcert.load_config(args.config)
@@ -234,6 +324,20 @@ def main(argv=None):
         reviews = selfcert.read_json(root, config['reviews'])
         doc = build_policy(config, rows, reviews, generic_instructions(), root)
         path = out / 'gemara-policy.json'
+    elif args.command == 'reviews':
+        import os
+        rows = selfcert.load_rows(config, root)
+        reviews = selfcert.read_json(root, config['reviews'])
+        for old in out.glob('gemara-reviews-*.json'):
+            old.unlink()
+        logs = build_review_logs(config, rows, reviews, os.getenv('GITHUB_SHA', 'local'))
+        for login, doc in logs.items():
+            path = out / f'gemara-reviews-{login}.json'
+            path.write_text(json.dumps(doc, indent=2) + '\n')
+            print('wrote', path.relative_to(root).as_posix())
+        if not logs:
+            print('no recorded reviews; no review log written')
+        return
     else:
         read = lambda name: json.loads((out / name).read_text())
         doc = build_enforcement(config, read('decision.json'), read('gemara-checklist-evaluation.json'))
