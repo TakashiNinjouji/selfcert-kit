@@ -38,4 +38,4 @@ jobs:
       kit-repository: ${{ github.repository }}
       kit-ref: ${{ github.sha }}
       # Also evaluate with the selfcert-pvtr Privateer plugin and compare the results.
-      pvtr-ref: c6a46184c1101182762831f5b4ed5c5e1c474f1a
+      pvtr-ref: 6ea6e1ed2da0df10f2bcff91c57126415fc294c3
