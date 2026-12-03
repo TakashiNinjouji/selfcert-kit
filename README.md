@@ -307,14 +307,6 @@ workflow and compares the results with the selfcert-pvtr plugin.
 [selfcert-example](https://github.com/TakashiNinjouji/selfcert-example)
 runs further end-to-end tests with a real project.
 
-## Maintenance
-
-Maintained by one person, [@TakashiNinjouji](https://github.com/TakashiNinjouji).
-
-OpenChain is a trademark of the Linux Foundation. This project is not
-affiliated with or endorsed by the OpenChain Project, the Gemara project
-or the Privateer project.
-
 ## License
 
 Licensed under [Apache-2.0](LICENSE). The templates in
@@ -325,3 +317,7 @@ catalogs paraphrase the official OpenChain self-certification checklists,
 which are dedicated to the public domain under CC0-1.0 and remain
 authoritative; [guidance/sources.json](guidance/sources.json) pins them.
 Copyright 2026 selfcert-kit contributors.
+
+OpenChain is a trademark of the Linux Foundation. This project is not
+affiliated with or endorsed by the OpenChain Project, the Gemara project
+or the Privateer project.
