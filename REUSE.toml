@@ -1,0 +1,12 @@
+version = 1
+[[annotations]]
+path = ["**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 selfcert-kit contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = ["templates/**", "examples/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 selfcert-kit contributors"
+SPDX-License-Identifier = "CC0-1.0"
